@@ -150,15 +150,12 @@ export function Footer({ lang }: { lang: Locale }) {
                   </Link>
                 </li>
                 <li className="sm:col-span-2 pt-1">
-                  <a
-                    href={PRINT_PANCHANG_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    href={`/${lang}/buy-panchang`}
                     className="inline-flex items-center gap-1 rounded-md bg-white text-[#004E89] hover:bg-[#DCEEFF] px-2.5 py-1 font-extrabold transition-colors shadow-xs"
                   >
                     <span>{isGu ? "વિ. સં. ૨૦૮૩ પંચાંગ ખરીદો" : "Buy VS 2083 Print Panchang"}</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </div>

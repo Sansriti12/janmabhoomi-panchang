@@ -265,15 +265,13 @@ export default async function HomePage({
                   : "Complete annual almanac featuring planetary ephemeris, festivals, eclipses, marriage/upnayan muhurats, and yearly Rashifal. Doorstep delivery available across India & worldwide."}
               </p>
               <div className="pt-2 flex flex-wrap gap-3">
-                <a
-                  href={PRINT_PANCHANG_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href={`/${locale}/buy-panchang`}
                   className="inline-flex items-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0B2239] px-5 py-3 text-sm font-black shadow-sm transition-colors"
                 >
-                  <span>{isGu ? "વિ. સં. ૨૦૮૩ પંચાંગ સબ્સ્ક્રાઇબ કરો" : "Buy VS 2083 Print Panchang"}</span>
-                  <ExternalLink className="h-4 w-4" />
-                </a>
+                  <span>{isGu ? "વિ. સં. ૨૦૮૩ પંચાંગ ખરીદો" : "Order VS 2083 Panchang"}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
                 <Link
                   href={`/${locale}/publications`}
                   className="inline-flex items-center gap-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white px-4 py-3 text-sm font-bold transition-colors"

@@ -63,6 +63,10 @@ export const AUTHORITATIVE_PRICES: Record<string, number> = {
   "tithi/samvat_tarikh": 177,
   "tithi/tarikh_samvat": 177,
   "tithi/rashi": 177,
+  "panchang/vs2083-print-india": 180,
+  "panchang/vs2083-combo": 250,
+  "panchang/vs2083-digital": 120,
+  "panchang/vs2083-print-intl": 950,
 };
 
 const STORAGE_DIR = path.join(process.cwd(), "storage");

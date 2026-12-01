@@ -32,9 +32,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Re-price items authoritatively on server
+    // Re-price items authoritatively on server (respecting quantity for print editions)
     const verifiedItems: StoredOrderItem[] = items.map((item: StoredOrderItem, index: number) => {
-      const serverPrice = AUTHORITATIVE_PRICES[item.serviceCode] ?? item.priceInr;
+      const unitPrice = AUTHORITATIVE_PRICES[item.serviceCode] ?? item.priceInr;
+      const qty = Math.max(1, Math.min(10, Number(item.formData?.quantity) || 1));
+      const serverPrice = item.serviceCode?.startsWith("panchang/vs2083-")
+        ? unitPrice * qty
+        : unitPrice;
       return {
         id: item.id || `item-${Date.now()}-${index}`,
         serviceSlug: item.serviceSlug || "panchang-service",

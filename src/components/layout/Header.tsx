@@ -246,16 +246,14 @@ export function Header({ lang }: HeaderProps) {
               )}
             </button>
 
-            {/* Primary CTA: Buy Print Panchang VS 2083 */}
-            <a
-              href={PRINT_PANCHANG_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            {/* Primary CTA: Buy Print Panchang VS 2083 (Native Page) */}
+            <Link
+              href={`/${lang}/buy-panchang`}
               className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#016BB7] hover:bg-[#015a99] px-3 sm:px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white transition-colors shadow-xs shrink-0"
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>{isGu ? "પંચાંગ ૨૦૮૩ ખરીદો" : "Buy VS 2083 Panchang"}</span>
-            </a>
+            </Link>
 
             {/* Mobile Menu Trigger */}
             <button
@@ -397,15 +395,14 @@ export function Header({ lang }: HeaderProps) {
             </div>
 
             <div className="pt-4 border-t border-slate-200 space-y-2">
-              <a
-                href={PRINT_PANCHANG_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href={`/${lang}/buy-panchang`}
+                onClick={() => setMobileMenuOpen(false)}
                 className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-[#016BB7] py-2 text-xs text-white font-bold"
               >
                 <BookOpen className="h-4 w-4" />
                 <span>{isGu ? "વિક્રમ સંવત ૨૦૮૩ પંચાંગ ખરીદો" : "Buy VS 2083 Print Panchang"}</span>
-              </a>
+              </Link>
               <p className="text-center text-[11px] text-slate-500 font-medium">
                 {isGu ? "જન્મભૂમિ પંચાંગ • સૌરાષ્ટ્ર ટ્રસ્ટ" : "Janmabhoomi Panchang • Saurashtra Trust"}
               </p>

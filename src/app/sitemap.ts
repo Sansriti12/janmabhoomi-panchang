@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/melapak",
     "/muhurat",
     "/tithi-rashi",
+    "/buy-panchang",
     "/track-order",
     "/about",
     "/publications",
