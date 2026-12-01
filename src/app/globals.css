@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  /* Official Janmabhoomi Group & Panchang Brand Palette */
+  --color-brand-blue: #016BB7;
+  --color-brand-blue-dark: #015a99;
+  --color-brand-blue-navy: #0B3558;
+  --color-brand-blue-light: #F0F6FA;
+  --color-brand-blue-border: #C5DDF0;
+  --color-brand-blue-subtle: #E3F0FA;
+
+  --color-brand-charcoal: #1F2937;
+  --color-brand-red: #B83232;
+  --color-panchang-saffron: #D97706;
+  --color-panchang-gold: #B45309;
+
+  --font-sans: "Inter", "Noto Sans Gujarati", ui-sans-serif, system-ui, sans-serif;
+  --font-gujarati: "Noto Sans Gujarati", "Inter", sans-serif;
+}
+
+@layer base {
+  :root {
+    --background: #FAF8F3;
+    --foreground: #1F2937;
+    --primary: #016BB7;
+    --brand-blue: #016BB7;
+    --brand-red: #B83232;
+  }
+
+  html[data-reader-theme="dark"] {
+    --background: #0F141B;
+    --foreground: #E8EDF4;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  html[data-reader-theme="dark"] body,
+  html[data-reader-theme="dark"] main {
+    background-color: #0F141B !important;
+    color: #E8EDF4 !important;
+  }
+
+  html[data-reader-theme="dark"] header .bg-white,
+  html[data-reader-theme="dark"] main .bg-white {
+    background-color: #171F2A !important;
+    border-color: rgba(148, 163, 184, 0.2) !important;
+  }
+
+  html[data-reader-theme="dark"] main .bg-\[\#FAF8F3\],
+  html[data-reader-theme="dark"] main .bg-slate-50,
+  html[data-reader-theme="dark"] main .bg-\[\#F0F6FA\],
+  html[data-reader-theme="dark"] .bg-\[\#F0F6FA\],
+  html[data-reader-theme="dark"] .bg-\[\#EAF3FB\] {
+    background-color: #1B2533 !important;
+  }
+
+  html[data-reader-theme="dark"] header .text-\[\#1F2937\],
+  html[data-reader-theme="dark"] main .text-\[\#1F2937\],
+  html[data-reader-theme="dark"] main .text-\[\#0B2239\],
+  html[data-reader-theme="dark"] main .text-slate-900,
+  html[data-reader-theme="dark"] main .text-slate-800 {
+    color: #E8EDF4 !important;
+  }
+
+  html[data-reader-theme="dark"] main .text-slate-700,
+  html[data-reader-theme="dark"] main .text-slate-600,
+  html[data-reader-theme="dark"] main .text-slate-500,
+  html[data-reader-theme="dark"] main .text-gray-600 {
+    color: #A8B5C7 !important;
+  }
+
+  html[data-reader-theme="dark"] main input,
+  html[data-reader-theme="dark"] main select,
+  html[data-reader-theme="dark"] main textarea {
+    background-color: #0F141B !important;
+    color: #E8EDF4 !important;
+    border-color: rgba(148, 163, 184, 0.3) !important;
+  }
+
+  html[data-reader-theme="dark"] .dark-logo-badge {
+    background-color: #FFFFFF !important;
+    padding: 4px 10px !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Consistent Editorial Container across Standard & Wide Desktops (Matches Janmabhoomi & Pravasi) */
+.container-wide {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  max-width: 1280px;
+}
+
+@media (min-width: 640px) {
+  .container-wide {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-wide {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
