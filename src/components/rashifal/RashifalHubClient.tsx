@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Sparkles,
@@ -17,11 +17,23 @@ type PeriodTab = "daily" | "weekly" | "yearly2083";
 
 export function RashifalHubClient({ lang }: { lang: Locale }) {
   const isGu = lang === "gu";
+  const [signs, setSigns] = useState<RashifalSign[]>(RASHIFAL_SIGNS);
   const [selectedSlug, setSelectedSlug] = useState<string>("mesh");
   const [period, setPeriod] = useState<PeriodTab>("daily");
 
+  useEffect(() => {
+    fetch("/api/cms/rashifal")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.signs) && data.signs.length === 12) {
+          setSigns(data.signs);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const sign: RashifalSign =
-    RASHIFAL_SIGNS.find((s) => s.slug === selectedSlug) || RASHIFAL_SIGNS[0];
+    signs.find((s) => s.slug === selectedSlug) || signs[0];
 
   const activeText = sign[period][lang];
   const periodLabel =
@@ -59,7 +71,7 @@ export function RashifalHubClient({ lang }: { lang: Locale }) {
     <div className="space-y-6">
       {/* 12-Rashi Interactive Grid */}
       <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 sm:gap-3">
-        {RASHIFAL_SIGNS.map((item) => {
+        {signs.map((item) => {
           const active = item.slug === selectedSlug;
           return (
             <button

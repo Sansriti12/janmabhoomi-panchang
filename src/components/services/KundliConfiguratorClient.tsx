@@ -651,44 +651,90 @@ export function KundliConfiguratorClient({ lang }: { lang: Locale }) {
         </div>
       </aside>
 
-      {/* SAMPLE REPORT PREVIEW MODAL */}
+      {/* ENHANCED MULTI-PAGE WATERMARKED SAMPLE REPORT PREVIEW MODAL */}
       {sampleOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl overflow-hidden">
-            <div className="bg-[#016BB7] text-white px-5 py-3.5 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl">
+            <div className="sticky top-0 z-10 bg-[#016BB7] text-white px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-sm font-extrabold">
-                {isGu ? "જન્મભૂમિ નિરયન કુંડળી — સેમ્પલ પ્રિવ્યુ" : "Janmabhoomi Nirayan Kundli — Sample Preview"}
+                {isGu
+                  ? "જન્મભૂમિ નિરયન કુંડળી — સત્તાવાર સેમ્પલ પ્રિવ્યુ"
+                  : "Janmabhoomi Nirayan Kundli — Official Sample Report Preview"}
               </h3>
               <button
                 type="button"
                 onClick={() => setSampleOpen(false)}
                 className="p-1 hover:bg-white/20 rounded cursor-pointer"
+                aria-label="Close sample preview"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-5 space-y-4 text-xs">
-              <div className="rounded-xl border-2 border-amber-200 bg-[#FAF8F3] p-4 space-y-2">
-                <div className="flex justify-between font-bold text-[#B83232]">
+            <div className="p-5 space-y-4 text-xs relative">
+              {/* Watermarked Official Page */}
+              <div className="relative rounded-xl border-2 border-amber-300 bg-[#FAF8F3] p-5 space-y-4 overflow-hidden">
+                <div className="pointer-events-none select-none absolute inset-0 flex items-center justify-center opacity-[0.07] -rotate-12 text-5xl font-black text-[#016BB7]">
+                  JANMABHOOMI SAMPLE
+                </div>
+
+                <div className="flex flex-wrap justify-between items-center gap-2 font-bold text-[#B83232] border-b border-amber-300 pb-2">
                   <span>॥ શ્રી ગણેશાય નમઃ ॥</span>
-                  <span>જન્મભૂમિ પંચાંગ (સૌરાષ્ટ્ર ટ્રસ્ટ)</span>
+                  <span className="text-[#016BB7]">જન્મભૂમિ ખગોળસિદ્ધ પંચાંગ (સૌરાષ્ટ્ર ટ્રસ્ટ)</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-amber-200 text-slate-700">
-                  <div><strong>{isGu ? "જન્મ નક્ષત્ર:" : "Nakshatra:"}</strong> રોહિણી (ચરણ ૨)</div>
-                  <div><strong>{isGu ? "જન્મ રાશી:" : "Rashi:"}</strong> વૃષભ (બ, વ, ઉ)</div>
-                  <div><strong>{isGu ? "લગ્ન:" : "Lagna:"}</strong> સિંહ લગ્ન</div>
-                  <div><strong>{isGu ? "ગણ / નાડી:" : "Gana / Nadi:"}</strong> મનુષ્ય / અંત્ય</div>
-                </div>
-                <div className="mt-3 p-3 rounded-lg bg-white border border-amber-200/80 text-center font-semibold text-slate-600">
-                  {isGu
-                    ? "[ લગ્ન કુંડળી • ચંદ્ર કુંડળી • નવમાંશ • વિંશોત્તરી દશા • ૧૨ ભાવ ફળકથન ]"
-                    : "[ Lagna Chart • Chandra Chart • Navamsha • Vimshottari Dasha • 12-House Bhavfal ]"}
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                  {/* Traditional North-Indian Diamond Lagna Kundli SVG */}
+                  <div className="md:col-span-5 flex flex-col items-center">
+                    <svg viewBox="0 0 200 200" className="w-44 h-44 bg-white border-2 border-[#B83232] rounded">
+                      <line x1="0" y1="0" x2="200" y2="200" stroke="#B83232" strokeWidth="1.5" />
+                      <line x1="200" y1="0" x2="0" y2="200" stroke="#B83232" strokeWidth="1.5" />
+                      <polygon points="100,0 200,100 100,200 0,100" fill="none" stroke="#B83232" strokeWidth="1.5" />
+                      <text x="100" y="42" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#016BB7">૫ (લગ્ન)</text>
+                      <text x="100" y="56" textAnchor="middle" fontSize="9" fill="#1F2937">સૂ • બુ</text>
+                      <text x="48" y="25" textAnchor="middle" fontSize="10" fill="#475569">૬</text>
+                      <text x="152" y="25" textAnchor="middle" fontSize="10" fill="#475569">૪ ચં</text>
+                      <text x="24" y="54" textAnchor="middle" fontSize="10" fill="#475569">૭ શુ</text>
+                      <text x="176" y="54" textAnchor="middle" fontSize="10" fill="#475569">૩ ગુ</text>
+                      <text x="50" y="104" textAnchor="middle" fontSize="10" fill="#475569">૮</text>
+                      <text x="150" y="104" textAnchor="middle" fontSize="10" fill="#475569">૨ રા</text>
+                      <text x="100" y="156" textAnchor="middle" fontSize="10" fill="#475569">૧૧ શ</text>
+                      <text x="24" y="154" textAnchor="middle" fontSize="10" fill="#475569">૯ મં</text>
+                      <text x="176" y="154" textAnchor="middle" fontSize="10" fill="#475569">૧ કે</text>
+                      <text x="48" y="185" textAnchor="middle" fontSize="10" fill="#475569">૧૦</text>
+                      <text x="152" y="185" textAnchor="middle" fontSize="10" fill="#475569">૧૨</text>
+                    </svg>
+                    <p className="mt-1.5 text-[11px] font-extrabold text-[#B83232]">
+                      {isGu ? "લગ્ન કુંડળી (નિરયન)" : "Nirayan Lagna Chart"}
+                    </p>
+                  </div>
+
+                  {/* Key Astronomical Details */}
+                  <div className="md:col-span-7 space-y-2 text-slate-800">
+                    <div className="grid grid-cols-2 gap-2 bg-white rounded-lg border border-amber-200 p-3">
+                      <div><strong>{isGu ? "જન્મ નક્ષત્ર:" : "Nakshatra:"}</strong> રોહિણી (ચરણ ૨)</div>
+                      <div><strong>{isGu ? "જન્મ રાશી:" : "Rashi:"}</strong> વૃષભ (બ, વ, ઉ)</div>
+                      <div><strong>{isGu ? "લગ્ન:" : "Lagna:"}</strong> સિંહ લગ્ન</div>
+                      <div><strong>{isGu ? "ગણ / નાડી:" : "Gana / Nadi:"}</strong> મનુષ્ય / અંત્ય</div>
+                      <div><strong>{isGu ? "અયનાંશ:" : "Ayanamsha:"}</strong> 24° 13&apos; 18&quot;</div>
+                      <div><strong>{isGu ? "મહાદશા:" : "Mahadasha:"}</strong> ચંદ્ર (૭ વર્ષ)</div>
+                    </div>
+                    <div className="rounded-lg bg-white border border-amber-200 p-3">
+                      <p className="font-extrabold text-[#016BB7] mb-1">
+                        {isGu ? "ભાવફળ સારાંશ (નમૂનો):" : "12-House Bhavfal Excerpt (Sample):"}
+                      </p>
+                      <p className="text-[11px] text-slate-600 leading-relaxed">
+                        {isGu
+                          ? "પ્રથમ ભાવમાં સૂર્ય-બુધ બુધાદિત્ય યોગ બુદ્ધિમત્તા, ઉત્તમ શિક્ષણ અને નેતૃત્વ શક્તિ પ્રદાન કરે છે. નવમ ભાવ પર ગુરુની શુભ દૃષ્ટિ ભાગ્યોદય અને ઉચ્ચ પ્રગતિ સૂચવે છે..."
+                          : "Budhaditya Yoga in the Ascendant grants sharp intellect, academic excellence, and strong leadership. Jupiter's auspicious aspect supports long-term prosperity..."}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
               <p className="text-slate-600">
                 {isGu
-                  ? "તમારી સંપૂર્ણ કુંડળી ગુજરાતીમાં સુંદર PDF અને પ્રિન્ટ બુકલેટ સ્વરૂપે તૈયાર કરીને મોકલવામાં આવશે."
-                  : "Your complete Kundli is formatted as a clean Gujarati PDF and printed booklet prepared by our Mumbai Panchang office."}
+                  ? "તમારી સંપૂર્ણ કુંડળી (૧૫–૨૮ પાનાં) ગુજરાતીમાં સુંદર PDF અને પ્રિન્ટ બુકલેટ સ્વરૂપે જન્મભૂમિ ભવન (મુંબઈ) થી તૈયાર કરીને મોકલવામાં આવશે."
+                  : "Your complete 15–28 page report is formatted in crisp Gujarati PDF and printed booklet form by our Mumbai Fort Panchang office."}
               </p>
             </div>
           </div>

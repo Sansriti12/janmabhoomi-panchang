@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { HeartHandshake, ShoppingBag, CheckCircle2, ShieldCheck, Clock } from "lucide-react";
+import { HeartHandshake, ShoppingBag, CheckCircle2, ShieldCheck, Clock, Eye, X } from "lucide-react";
 import { Locale } from "@/lib/i18n/config";
 import { useCartOrders } from "@/lib/context/CartOrdersContext";
 
 export function MelapakFormClient({ lang }: { lang: Locale }) {
   const isGu = lang === "gu";
   const { addToCart } = useCartOrders();
+  const [sampleOpen, setSampleOpen] = useState(false);
 
   const [groom, setGroom] = useState({
     name: "",
@@ -302,16 +303,68 @@ export function MelapakFormClient({ lang }: { lang: Locale }) {
             ))}
           </ul>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-600">
-            <ShieldCheck className="h-4 w-4 text-[#016BB7] shrink-0" />
-            <span>
-              {isGu
-                ? "જન્મભૂમિ પંચાંગના અનુભવી જ્યોતિષાચાર્યો દ્વારા પ્રમાણિત."
-                : "Verified by senior Janmabhoomi Panchang Jyotishacharyas."}
-            </span>
+          <div className="pt-3 border-t border-slate-100 space-y-2.5">
+            <button
+              type="button"
+              onClick={() => setSampleOpen(true)}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#B83232]/30 bg-red-50/50 hover:bg-red-50 text-[#B83232] py-2 text-xs font-bold cursor-pointer"
+            >
+              <Eye className="h-3.5 w-3.5" />
+              <span>{isGu ? "૩૬ ગુણ મેળાપક સેમ્પલ જુઓ" : "View 36-Point Sample Report"}</span>
+            </button>
+            <div className="flex items-center gap-2 text-[11px] text-slate-600">
+              <ShieldCheck className="h-4 w-4 text-[#016BB7] shrink-0" />
+              <span>
+                {isGu
+                  ? "જન્મભૂમિ પંચાંગના અનુભવી જ્યોતિષાચાર્યો દ્વારા પ્રમાણિત."
+                  : "Verified by senior Janmabhoomi Panchang Jyotishacharyas."}
+              </span>
+            </div>
           </div>
         </div>
       </aside>
+
+      {sampleOpen && (
+        <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl overflow-hidden">
+            <div className="bg-[#B83232] text-white px-5 py-3.5 flex items-center justify-between">
+              <h3 className="text-sm font-extrabold">
+                {isGu ? "લગ્ન મેળાપક — ૩૬ ગુણ અષ્ટકૂટ સેમ્પલ" : "Lagna Melapak — 36-Point Ashtakoot Sample"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSampleOpen(false)}
+                className="p-1 hover:bg-white/20 rounded cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-3 text-xs">
+              <div className="rounded-xl border border-amber-200 bg-[#FAF8F3] p-4 space-y-2">
+                <div className="flex justify-between font-bold text-[#016BB7]">
+                  <span>અષ્ટકૂટ ગુણ મિલાન (Ashtakoot Milan)</span>
+                  <span className="text-emerald-700">28.5 / 36 ગુણ (ઉત્તમ)</span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-amber-200 text-[11px]">
+                  <div>વર્ણ (Varna): <strong>1 / 1</strong></div>
+                  <div>વશ્ય (Vashya): <strong>2 / 2</strong></div>
+                  <div>તારા (Tara): <strong>3 / 3</strong></div>
+                  <div>યોનિ (Yoni): <strong>3 / 4</strong></div>
+                  <div>ગ્રહ મૈત્રી (Maitri): <strong>5 / 5</strong></div>
+                  <div>ગણ (Gana): <strong>5 / 6</strong></div>
+                  <div>ભકૂટ (Bhakoot): <strong>3.5 / 7</strong></div>
+                  <div>નાડી (Nadi): <strong>6 / 8</strong></div>
+                </div>
+                <p className="pt-2 text-[11px] font-bold text-emerald-800">
+                  {isGu
+                    ? "મંગળ દોષ: કોઈ પ્રબળ મંગળ દોષ નથી • લગ્ન માટે શુભ યોગ્યતા."
+                    : "Manglik Verification: No severe Manglik Dosha • Favorable match."}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
