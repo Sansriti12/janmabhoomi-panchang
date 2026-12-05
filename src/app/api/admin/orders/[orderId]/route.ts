@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  findOrderById,
-  OrderStatus,
-  saveOrder,
-  verifyAdminPin,
-} from "@/lib/server/orderStore";
+import { findOrderById, OrderStatus, saveOrder } from "@/lib/server/orderStore";
+import { getAdminSessionFromRequest } from "@/lib/server/adminAuth";
 
 const VALID_STATUSES: OrderStatus[] = [
   "pending_payment",
@@ -18,9 +14,9 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ orderId: string }> }
 ) {
-  const pin = req.headers.get("x-admin-pin");
-  if (!verifyAdminPin(pin)) {
-    return NextResponse.json({ error: "Unauthorized: Invalid Admin PIN." }, { status: 401 });
+  const staff = getAdminSessionFromRequest(req);
+  if (!staff) {
+    return NextResponse.json({ error: "Unauthorized: Staff login required." }, { status: 401 });
   }
 
   const { orderId } = await context.params;

@@ -1,18 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  findOrderById,
-  saveOrder,
-  saveOrderPdf,
-  verifyAdminPin,
-} from "@/lib/server/orderStore";
+import { findOrderById, saveOrder, saveOrderPdf } from "@/lib/server/orderStore";
+import { getAdminSessionFromRequest } from "@/lib/server/adminAuth";
 
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ orderId: string }> }
 ) {
-  const pin = req.headers.get("x-admin-pin");
-  if (!verifyAdminPin(pin)) {
-    return NextResponse.json({ error: "Unauthorized: Invalid Admin PIN." }, { status: 401 });
+  const staff = getAdminSessionFromRequest(req);
+  if (!staff) {
+    return NextResponse.json({ error: "Unauthorized: Staff login required." }, { status: 401 });
   }
 
   const { orderId } = await context.params;
