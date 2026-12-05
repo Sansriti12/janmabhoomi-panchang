@@ -1,12 +1,6 @@
-import fs from "fs";
-import path from "path";
 import { NextRequest, NextResponse } from "next/server";
-import { findOrderById, REPORTS_DIR } from "@/lib/server/orderStore";
+import { findOrderById, getOrderPdf } from "@/lib/server/orderStore";
 
-/**
- * Generates a minimal valid single-page PDF buffer containing the order & Jyotish certificate summary
- * when no physical PDF has been uploaded yet (e.g. seeded demo orders).
- */
 function generateMinimalPdfBuffer(lines: string[]): Buffer {
   const sanitize = (s: string) =>
     s.replace(/[^\x20-\x7E]/g, "").replace(/[()\\]/g, "\\$&");
@@ -44,27 +38,24 @@ export async function GET(
   context: { params: Promise<{ orderId: string }> }
 ) {
   const { orderId } = await context.params;
-  const order = findOrderById(orderId);
+  const order = await findOrderById(orderId);
   if (!order) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
 
-  // If an actual PDF was uploaded by the Panchang office, serve it directly
-  if (order.pdfFileName) {
-    const filePath = path.join(REPORTS_DIR, path.basename(order.pdfFileName));
-    if (fs.existsSync(filePath)) {
-      const fileBuffer = fs.readFileSync(filePath);
-      return new NextResponse(fileBuffer, {
-        status: 200,
-        headers: {
-          "Content-Type": "application/pdf",
-          "Content-Disposition": `attachment; filename="${order.orderId}-Janmabhoomi-Panchang.pdf"`,
-        },
-      });
-    }
+  // Serve uploaded PDF from PostgreSQL (or local/memory fallback)
+  const storedPdf = await getOrderPdf(order.orderId, order.pdfFileName);
+  if (storedPdf) {
+    return new NextResponse(new Uint8Array(storedPdf.buffer), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="${order.orderId}-Janmabhoomi-Panchang.pdf"`,
+      },
+    });
   }
 
-  // Otherwise generate an authentic formatted PDF receipt/certificate summary
+  // Fallback formatted PDF receipt/certificate summary
   const pdfLines = [
     "JANMABHOOMI PANCHANG (SAURASHTRA TRUST, EST. 1931)",
     "Khagolsiddh Sukshma Nirayan Bharatiya Panchang - Mumbai",

@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
+import { ensurePgSchema, isPostgresConfigured } from "@/lib/server/db";
 
 export type OrderStatus = "pending_payment" | "confirmed" | "calculating" | "review" | "ready";
 export type PaymentStatus = "pending" | "paid" | "failed";
@@ -45,10 +46,6 @@ export interface StoredOrder {
   items: StoredOrderItem[];
 }
 
-/**
- * Authoritative server-side price table (INR, GST inclusive)
- * Prevents client-side price tampering.
- */
 export const AUTHORITATIVE_PRICES: Record<string, number> = {
   "sm=1": 649,
   "sm=2": 885,
@@ -148,49 +145,330 @@ const SEED_ORDERS: StoredOrder[] = [
   },
 ];
 
-function ensureStorage() {
-  if (!fs.existsSync(STORAGE_DIR)) {
-    fs.mkdirSync(STORAGE_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(REPORTS_DIR)) {
-    fs.mkdirSync(REPORTS_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(ORDERS_FILE)) {
-    fs.writeFileSync(ORDERS_FILE, JSON.stringify(SEED_ORDERS, null, 2), "utf8");
-  }
+// In-memory fallback for read-only serverless previews without DATABASE_URL
+declare global {
+  // eslint-disable-next-line no-var
+  var __jbpMemoryOrders: StoredOrder[] | undefined;
+  // eslint-disable-next-line no-var
+  var __jbpMemoryPdfs: Map<string, { fileName: string; buffer: Buffer }> | undefined;
 }
 
-export function readAllOrders(): StoredOrder[] {
-  ensureStorage();
+function getMemoryOrders(): StoredOrder[] {
+  if (!globalThis.__jbpMemoryOrders) {
+    globalThis.__jbpMemoryOrders = [...SEED_ORDERS];
+  }
+  return globalThis.__jbpMemoryOrders;
+}
+
+function getMemoryPdfs() {
+  if (!globalThis.__jbpMemoryPdfs) {
+    globalThis.__jbpMemoryPdfs = new Map();
+  }
+  return globalThis.__jbpMemoryPdfs;
+}
+
+function tryReadLocalFile(): StoredOrder[] {
   try {
+    if (!fs.existsSync(STORAGE_DIR)) fs.mkdirSync(STORAGE_DIR, { recursive: true });
+    if (!fs.existsSync(ORDERS_FILE)) {
+      fs.writeFileSync(ORDERS_FILE, JSON.stringify(SEED_ORDERS, null, 2), "utf8");
+    }
     const raw = fs.readFileSync(ORDERS_FILE, "utf8");
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : SEED_ORDERS;
+    return Array.isArray(parsed) ? parsed : getMemoryOrders();
   } catch {
-    return SEED_ORDERS;
+    return getMemoryOrders();
   }
 }
 
-export function writeAllOrders(orders: StoredOrder[]) {
-  ensureStorage();
-  fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2), "utf8");
+function tryWriteLocalFile(orders: StoredOrder[]) {
+  globalThis.__jbpMemoryOrders = orders;
+  try {
+    if (!fs.existsSync(STORAGE_DIR)) fs.mkdirSync(STORAGE_DIR, { recursive: true });
+    fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2), "utf8");
+  } catch {
+    // Read-only serverless filesystem — kept in memory fallback
+  }
 }
 
-export function findOrderById(orderId: string): StoredOrder | undefined {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapRowToOrder(row: any, items: StoredOrderItem[]): StoredOrder {
+  return {
+    orderId: row.order_id,
+    invoiceNo: row.invoice_no || undefined,
+    createdAt: row.created_at ? new Date(row.created_at).toISOString() : new Date().toISOString(),
+    updatedAt: row.updated_at ? new Date(row.updated_at).toISOString() : new Date().toISOString(),
+    customerName: row.customer_name,
+    email: row.email,
+    phone: row.phone,
+    paymentMethod: row.payment_method,
+    paymentStatus: row.payment_status,
+    razorpayOrderId: row.razorpay_order_id || undefined,
+    razorpayPaymentId: row.razorpay_payment_id || undefined,
+    subtotalInr: Number(row.subtotal_inr),
+    gstInr: Number(row.gst_inr),
+    totalInr: Number(row.total_inr),
+    status: row.status,
+    estimatedDelivery: row.estimated_delivery || "",
+    courierName: row.courier_name || undefined,
+    trackingNumber: row.tracking_number || undefined,
+    scholarNotes: row.scholar_notes || undefined,
+    pdfFileName: row.pdf_file_name || undefined,
+    pdfUploadedAt: row.pdf_uploaded_at ? new Date(row.pdf_uploaded_at).toISOString() : undefined,
+    items,
+  };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapRowToItem(row: any): StoredOrderItem {
+  return {
+    id: row.id,
+    serviceSlug: row.service_slug,
+    serviceCode: row.service_code,
+    titleGu: row.title_gu,
+    titleEn: row.title_en,
+    subtitleGu: row.subtitle_gu || "",
+    subtitleEn: row.subtitle_en || "",
+    priceInr: Number(row.price_inr),
+    deliveryMode: row.delivery_mode,
+    applicantName: row.applicant_name,
+    detailsSummary: row.details_summary || "",
+    formData: row.form_payload || {},
+  };
+}
+
+export async function readAllOrders(): Promise<StoredOrder[]> {
+  if (isPostgresConfigured()) {
+    const pool = await ensurePgSchema();
+    if (pool) {
+      const countRes = await pool.query("SELECT COUNT(*)::int AS cnt FROM panchang_orders");
+      if (countRes.rows[0]?.cnt === 0) {
+        for (const seed of SEED_ORDERS) {
+          await saveOrder(seed);
+        }
+      }
+      const ordersRes = await pool.query(
+        "SELECT * FROM panchang_orders ORDER BY created_at DESC"
+      );
+      const itemsRes = await pool.query("SELECT * FROM panchang_order_items");
+      const itemsByOrder = new Map<string, StoredOrderItem[]>();
+      for (const row of itemsRes.rows) {
+        const list = itemsByOrder.get(row.order_id) || [];
+        list.push(mapRowToItem(row));
+        itemsByOrder.set(row.order_id, list);
+      }
+      return ordersRes.rows.map((r) => mapRowToOrder(r, itemsByOrder.get(r.order_id) || []));
+    }
+  }
+  return tryReadLocalFile();
+}
+
+export async function findOrderById(orderId: string): Promise<StoredOrder | undefined> {
   const clean = orderId.trim().toUpperCase();
-  return readAllOrders().find((o) => o.orderId.toUpperCase() === clean);
+  if (isPostgresConfigured()) {
+    const pool = await ensurePgSchema();
+    if (pool) {
+      const res = await pool.query(
+        "SELECT * FROM panchang_orders WHERE UPPER(order_id) = $1 LIMIT 1",
+        [clean]
+      );
+      if (res.rows.length === 0) return undefined;
+      const orderRow = res.rows[0];
+      const itemsRes = await pool.query(
+        "SELECT * FROM panchang_order_items WHERE order_id = $1",
+        [orderRow.order_id]
+      );
+      return mapRowToOrder(orderRow, itemsRes.rows.map(mapRowToItem));
+    }
+  }
+  return tryReadLocalFile().find((o) => o.orderId.toUpperCase() === clean);
 }
 
-export function saveOrder(order: StoredOrder): StoredOrder {
-  const orders = readAllOrders();
-  const idx = orders.findIndex((o) => o.orderId === order.orderId);
-  if (idx >= 0) {
-    orders[idx] = order;
-  } else {
-    orders.unshift(order);
+export async function findOrderByRazorpayOrderId(
+  razorpayOrderId: string
+): Promise<StoredOrder | undefined> {
+  if (isPostgresConfigured()) {
+    const pool = await ensurePgSchema();
+    if (pool) {
+      const res = await pool.query(
+        "SELECT * FROM panchang_orders WHERE razorpay_order_id = $1 LIMIT 1",
+        [razorpayOrderId]
+      );
+      if (res.rows.length === 0) return undefined;
+      const orderRow = res.rows[0];
+      const itemsRes = await pool.query(
+        "SELECT * FROM panchang_order_items WHERE order_id = $1",
+        [orderRow.order_id]
+      );
+      return mapRowToOrder(orderRow, itemsRes.rows.map(mapRowToItem));
+    }
   }
-  writeAllOrders(orders);
+  return tryReadLocalFile().find((o) => o.razorpayOrderId === razorpayOrderId);
+}
+
+export async function saveOrder(order: StoredOrder): Promise<StoredOrder> {
+  if (isPostgresConfigured()) {
+    const pool = await ensurePgSchema();
+    if (pool) {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query(
+          `INSERT INTO panchang_orders (
+            order_id, invoice_no, customer_name, email, phone, payment_method,
+            payment_status, razorpay_order_id, razorpay_payment_id, subtotal_inr,
+            gst_inr, total_inr, status, estimated_delivery, courier_name,
+            tracking_number, scholar_notes, pdf_file_name, pdf_uploaded_at,
+            created_at, updated_at
+          ) VALUES (
+            $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21
+          )
+          ON CONFLICT (order_id) DO UPDATE SET
+            invoice_no = EXCLUDED.invoice_no,
+            payment_method = EXCLUDED.payment_method,
+            payment_status = EXCLUDED.payment_status,
+            razorpay_order_id = EXCLUDED.razorpay_order_id,
+            razorpay_payment_id = EXCLUDED.razorpay_payment_id,
+            status = EXCLUDED.status,
+            estimated_delivery = EXCLUDED.estimated_delivery,
+            courier_name = EXCLUDED.courier_name,
+            tracking_number = EXCLUDED.tracking_number,
+            scholar_notes = EXCLUDED.scholar_notes,
+            pdf_file_name = EXCLUDED.pdf_file_name,
+            pdf_uploaded_at = EXCLUDED.pdf_uploaded_at,
+            updated_at = EXCLUDED.updated_at`,
+          [
+            order.orderId,
+            order.invoiceNo || null,
+            order.customerName,
+            order.email,
+            order.phone,
+            order.paymentMethod,
+            order.paymentStatus,
+            order.razorpayOrderId || null,
+            order.razorpayPaymentId || null,
+            order.subtotalInr,
+            order.gstInr,
+            order.totalInr,
+            order.status,
+            order.estimatedDelivery,
+            order.courierName || null,
+            order.trackingNumber || null,
+            order.scholarNotes || null,
+            order.pdfFileName || null,
+            order.pdfUploadedAt || null,
+            order.createdAt,
+            order.updatedAt,
+          ]
+        );
+
+        for (const item of order.items) {
+          await client.query(
+            `INSERT INTO panchang_order_items (
+              id, order_id, service_slug, service_code, title_gu, title_en,
+              subtitle_gu, subtitle_en, price_inr, delivery_mode, applicant_name,
+              details_summary, form_payload
+            ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+            ON CONFLICT (id) DO NOTHING`,
+            [
+              item.id,
+              order.orderId,
+              item.serviceSlug,
+              item.serviceCode,
+              item.titleGu,
+              item.titleEn,
+              item.subtitleGu || "",
+              item.subtitleEn || "",
+              item.priceInr,
+              item.deliveryMode,
+              item.applicantName,
+              item.detailsSummary,
+              JSON.stringify(item.formData || {}),
+            ]
+          );
+        }
+        await client.query("COMMIT");
+        return order;
+      } catch (err) {
+        await client.query("ROLLBACK");
+        throw err;
+      } finally {
+        client.release();
+      }
+    }
+  }
+
+  const orders = tryReadLocalFile();
+  const idx = orders.findIndex((o) => o.orderId === order.orderId);
+  if (idx >= 0) orders[idx] = order;
+  else orders.unshift(order);
+  tryWriteLocalFile(orders);
   return order;
+}
+
+export async function saveOrderPdf(
+  orderId: string,
+  fileName: string,
+  buffer: Buffer
+): Promise<void> {
+  if (isPostgresConfigured()) {
+    const pool = await ensurePgSchema();
+    if (pool) {
+      await pool.query(
+        `INSERT INTO panchang_order_pdfs (order_id, file_name, mime_type, pdf_data, uploaded_at)
+         VALUES ($1, $2, 'application/pdf', $3, NOW())
+         ON CONFLICT (order_id) DO UPDATE SET
+           file_name = EXCLUDED.file_name,
+           pdf_data = EXCLUDED.pdf_data,
+           uploaded_at = NOW()`,
+        [orderId, fileName, buffer]
+      );
+      return;
+    }
+  }
+
+  getMemoryPdfs().set(orderId.toUpperCase(), { fileName, buffer });
+  try {
+    if (!fs.existsSync(REPORTS_DIR)) fs.mkdirSync(REPORTS_DIR, { recursive: true });
+    fs.writeFileSync(path.join(REPORTS_DIR, path.basename(fileName)), buffer);
+  } catch {
+    // Serverless read-only fallback kept in memory
+  }
+}
+
+export async function getOrderPdf(
+  orderId: string,
+  pdfFileName?: string
+): Promise<{ fileName: string; buffer: Buffer } | null> {
+  if (isPostgresConfigured()) {
+    const pool = await ensurePgSchema();
+    if (pool) {
+      const res = await pool.query(
+        "SELECT file_name, pdf_data FROM panchang_order_pdfs WHERE UPPER(order_id) = $1 LIMIT 1",
+        [orderId.trim().toUpperCase()]
+      );
+      if (res.rows.length > 0 && res.rows[0].pdf_data) {
+        return {
+          fileName: res.rows[0].file_name,
+          buffer: Buffer.from(res.rows[0].pdf_data),
+        };
+      }
+    }
+  }
+
+  const mem = getMemoryPdfs().get(orderId.trim().toUpperCase());
+  if (mem) return mem;
+
+  if (pdfFileName) {
+    const filePath = path.join(REPORTS_DIR, path.basename(pdfFileName));
+    if (fs.existsSync(filePath)) {
+      return {
+        fileName: pdfFileName,
+        buffer: fs.readFileSync(filePath),
+      };
+    }
+  }
+  return null;
 }
 
 export function computeGstBreakdown(totalInclusiveInr: number) {
@@ -216,6 +494,16 @@ export function verifyRazorpaySignature(
   signature: string
 ): boolean {
   const expected = signRazorpayPayload(razorpayOrderId, razorpayPaymentId);
+  try {
+    return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature));
+  } catch {
+    return false;
+  }
+}
+
+export function verifyRazorpayWebhookSignature(rawBody: string, signature: string): boolean {
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET || getRazorpaySecret();
+  const expected = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
   try {
     return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature));
   } catch {

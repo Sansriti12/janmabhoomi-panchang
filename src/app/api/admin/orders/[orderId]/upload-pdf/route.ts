@@ -1,10 +1,8 @@
-import fs from "fs";
-import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import {
   findOrderById,
-  REPORTS_DIR,
   saveOrder,
+  saveOrderPdf,
   verifyAdminPin,
 } from "@/lib/server/orderStore";
 
@@ -18,7 +16,7 @@ export async function POST(
   }
 
   const { orderId } = await context.params;
-  const order = findOrderById(orderId);
+  const order = await findOrderById(orderId);
   if (!order) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
@@ -35,14 +33,13 @@ export async function POST(
       return NextResponse.json({ error: "Only PDF files are accepted." }, { status: 400 });
     }
 
-    if (!fs.existsSync(REPORTS_DIR)) {
-      fs.mkdirSync(REPORTS_DIR, { recursive: true });
+    if (file.size > 25 * 1024 * 1024) {
+      return NextResponse.json({ error: "PDF must be 25 MB or smaller." }, { status: 400 });
     }
 
     const safeFileName = `${order.orderId.replace(/[^A-Z0-9-]/gi, "")}.pdf`;
-    const filePath = path.join(REPORTS_DIR, safeFileName);
     const arrayBuffer = await file.arrayBuffer();
-    fs.writeFileSync(filePath, Buffer.from(arrayBuffer));
+    await saveOrderPdf(order.orderId, safeFileName, Buffer.from(arrayBuffer));
 
     order.pdfFileName = safeFileName;
     order.pdfUploadedAt = new Date().toISOString();
@@ -50,7 +47,7 @@ export async function POST(
     order.estimatedDelivery = "PDF Ready for Instant Download";
     order.updatedAt = new Date().toISOString();
 
-    saveOrder(order);
+    await saveOrder(order);
 
     return NextResponse.json({ order, uploaded: true });
   } catch (err) {

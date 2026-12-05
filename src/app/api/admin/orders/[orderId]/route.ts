@@ -24,7 +24,7 @@ export async function PATCH(
   }
 
   const { orderId } = await context.params;
-  const order = findOrderById(orderId);
+  const order = await findOrderById(orderId);
   if (!order) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
@@ -44,7 +44,7 @@ export async function PATCH(
     }
 
     order.updatedAt = new Date().toISOString();
-    saveOrder(order);
+    await saveOrder(order);
 
     return NextResponse.json({ order });
   } catch (err) {

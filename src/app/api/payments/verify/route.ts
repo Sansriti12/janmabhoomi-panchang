@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const order = findOrderById(orderId);
+    const order = await findOrderById(orderId);
     if (!order) {
       return NextResponse.json({ error: "Order not found." }, { status: 404 });
     }
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     order.invoiceNo = order.invoiceNo || order.orderId.replace("JBP-", "INV-");
     order.updatedAt = new Date().toISOString();
 
-    saveOrder(order);
+    await saveOrder(order);
 
     return NextResponse.json({
       verified: true,

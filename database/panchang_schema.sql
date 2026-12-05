@@ -1,46 +1,56 @@
--- Production PostgreSQL Schema for Janmabhoomi Panchang Orders & Fulfillment
--- Compatible with the shared Saurashtra Trust / Janmabhoomi PostgreSQL cluster
+-- Production PostgreSQL Schema for Janmabhoomi Panchang Orders & PDF Vault
+-- Compatible with local Docker PostgreSQL, Neon, Supabase, Render, and Hostinger PostgreSQL
 
 CREATE TABLE IF NOT EXISTS panchang_orders (
-  order_id           VARCHAR(32) PRIMARY KEY,
-  invoice_no         VARCHAR(32) UNIQUE,
-  customer_name      VARCHAR(160) NOT NULL,
-  email              VARCHAR(160) NOT NULL,
-  phone              VARCHAR(40) NOT NULL,
-  payment_method     VARCHAR(60) NOT NULL DEFAULT 'Razorpay',
-  payment_status     VARCHAR(24) NOT NULL DEFAULT 'pending', -- pending | paid | failed
-  razorpay_order_id  VARCHAR(80),
+  order_id            VARCHAR(32) PRIMARY KEY,
+  invoice_no          VARCHAR(32) UNIQUE,
+  customer_name       VARCHAR(160) NOT NULL,
+  email               VARCHAR(160) NOT NULL,
+  phone               VARCHAR(40) NOT NULL,
+  payment_method      VARCHAR(80) NOT NULL DEFAULT 'Razorpay',
+  payment_status      VARCHAR(24) NOT NULL DEFAULT 'pending', -- pending | paid | failed
+  razorpay_order_id   VARCHAR(80),
   razorpay_payment_id VARCHAR(80),
-  subtotal_inr       INTEGER NOT NULL,
-  gst_inr            INTEGER NOT NULL,
-  total_inr          INTEGER NOT NULL,
-  status             VARCHAR(32) NOT NULL DEFAULT 'pending_payment', -- pending_payment | confirmed | calculating | review | ready
-  estimated_delivery VARCHAR(160),
-  courier_name       VARCHAR(80),
-  tracking_number    VARCHAR(80),
-  scholar_notes      TEXT,
-  pdf_file_name      VARCHAR(255),
-  pdf_uploaded_at    TIMESTAMPTZ,
-  created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  subtotal_inr        INTEGER NOT NULL,
+  gst_inr             INTEGER NOT NULL,
+  total_inr           INTEGER NOT NULL,
+  status              VARCHAR(32) NOT NULL DEFAULT 'pending_payment', -- pending_payment | confirmed | calculating | review | ready
+  estimated_delivery  VARCHAR(160),
+  courier_name        VARCHAR(80),
+  tracking_number     VARCHAR(80),
+  scholar_notes       TEXT,
+  pdf_file_name       VARCHAR(255),
+  pdf_uploaded_at     TIMESTAMPTZ,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS panchang_order_items (
-  id                 SERIAL PRIMARY KEY,
-  order_id           VARCHAR(32) NOT NULL REFERENCES panchang_orders(order_id) ON DELETE CASCADE,
-  service_slug       VARCHAR(64) NOT NULL,
-  service_code       VARCHAR(64) NOT NULL,
-  title_gu           VARCHAR(255) NOT NULL,
-  title_en           VARCHAR(255) NOT NULL,
-  subtitle_gu        VARCHAR(255),
-  subtitle_en        VARCHAR(255),
-  price_inr          INTEGER NOT NULL,
-  delivery_mode      VARCHAR(24) NOT NULL DEFAULT 'digital',
-  applicant_name     VARCHAR(160) NOT NULL,
-  details_summary    TEXT,
-  form_payload       JSONB NOT NULL DEFAULT '{}'::jsonb
+  id                  VARCHAR(64) PRIMARY KEY,
+  order_id            VARCHAR(32) NOT NULL REFERENCES panchang_orders(order_id) ON DELETE CASCADE,
+  service_slug        VARCHAR(64) NOT NULL,
+  service_code        VARCHAR(64) NOT NULL,
+  title_gu            VARCHAR(255) NOT NULL,
+  title_en            VARCHAR(255) NOT NULL,
+  subtitle_gu         VARCHAR(255),
+  subtitle_en         VARCHAR(255),
+  price_inr           INTEGER NOT NULL,
+  delivery_mode       VARCHAR(24) NOT NULL DEFAULT 'digital',
+  applicant_name      VARCHAR(160) NOT NULL,
+  details_summary     TEXT,
+  form_payload        JSONB NOT NULL DEFAULT '{}'::jsonb
+);
+
+-- Vercel-serverless-safe PDF storage inside PostgreSQL
+CREATE TABLE IF NOT EXISTS panchang_order_pdfs (
+  order_id            VARCHAR(32) PRIMARY KEY REFERENCES panchang_orders(order_id) ON DELETE CASCADE,
+  file_name           VARCHAR(255) NOT NULL,
+  mime_type           VARCHAR(80) NOT NULL DEFAULT 'application/pdf',
+  pdf_data            BYTEA NOT NULL,
+  uploaded_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX IF NOT EXISTS idx_panchang_orders_status ON panchang_orders(status);
 CREATE INDEX IF NOT EXISTS idx_panchang_orders_email ON panchang_orders(email);
+CREATE INDEX IF NOT EXISTS idx_panchang_orders_razorpay_order ON panchang_orders(razorpay_order_id);
 CREATE INDEX IF NOT EXISTS idx_panchang_orders_created_at ON panchang_orders(created_at DESC);

@@ -11,7 +11,8 @@ import {
 
 export async function GET() {
   // Public endpoint returning minimal recent order IDs for demo convenience
-  const orders = readAllOrders().slice(0, 5).map((o) => ({
+  const all = await readAllOrders();
+  const orders = all.slice(0, 5).map((o) => ({
     orderId: o.orderId,
     status: o.status,
     totalInr: o.totalInr,
@@ -111,7 +112,7 @@ export async function POST(req: NextRequest) {
       items: verifiedItems,
     };
 
-    saveOrder(newOrder);
+    await saveOrder(newOrder);
 
     // Provide a signed sandbox payload when running without live Razorpay keys
     const sandboxPaymentId = `pay_sandbox_${Date.now().toString(36).toUpperCase()}`;

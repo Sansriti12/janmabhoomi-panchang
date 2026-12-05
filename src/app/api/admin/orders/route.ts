@@ -7,7 +7,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized: Invalid Admin PIN." }, { status: 401 });
   }
 
-  const orders = readAllOrders();
+  const orders = await readAllOrders();
   const paidOrders = orders.filter((o) => o.paymentStatus === "paid");
   const stats = {
     totalOrders: orders.length,
