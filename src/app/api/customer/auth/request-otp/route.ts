@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
 
-    const otp = generateCustomerOtp(email);
+    const otp = await generateCustomerOtp(email);
     const log = await sendCustomerOtpEmail(email, otp);
 
     return NextResponse.json({

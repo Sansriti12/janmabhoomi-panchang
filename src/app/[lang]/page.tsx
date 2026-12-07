@@ -11,15 +11,23 @@ import {
   Globe2,
   FileCheck2,
   ArrowRight,
-  ExternalLink,
   CalendarDays,
   PackageSearch,
 } from "lucide-react";
 import { Locale, isValidLocale } from "@/lib/i18n/config";
 import { DailyPanchangPanel } from "@/components/panchang/DailyPanchangPanel";
-import { MONTHLY_CALENDARS } from "@/lib/data/panchangData";
+import { FULL_VS2083_CALENDARS } from "@/lib/data/vs2083Calendar";
 import { RASHIFAL_SIGNS } from "@/lib/data/rashifalData";
-import { PRINT_PANCHANG_URL } from "@/components/layout/Header";
+
+const MONTH_ABBR = [
+  "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+  "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
+];
+
+function getMonthAbbr(isoDate: string): string {
+  const m = Number(isoDate.split("-")[1]);
+  return MONTH_ABBR[(m - 1 + 12) % 12] || "VS";
+}
 
 export async function generateMetadata({
   params,
@@ -97,7 +105,14 @@ export default async function HomePage({
     },
   ];
 
-  const upcomingFestivals = MONTHLY_CALENDARS[0].highlights.slice(0, 4);
+  // Compute upcoming festivals dynamically from today (IST) across all 12 months of VS 2083
+  const nowIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  const todayIso = nowIst.toISOString().slice(0, 10);
+  const allHighlights = FULL_VS2083_CALENDARS.flatMap((m) => m.highlights);
+  const futureHighlights = allHighlights.filter((ev) => ev.date >= todayIso);
+  const upcomingFestivals = (
+    futureHighlights.length >= 4 ? futureHighlights : allHighlights
+  ).slice(0, 4);
 
   return (
     <div className="space-y-8 sm:space-y-10 pb-6">
@@ -232,7 +247,7 @@ export default async function HomePage({
           {RASHIFAL_SIGNS.map((sign) => (
             <Link
               key={sign.slug}
-              href={`/${locale}/rashifal`}
+              href={`/${locale}/rashifal?rashi=${sign.slug}`}
               className="rounded-xl border border-slate-200 bg-white hover:border-[#016BB7] hover:bg-[#F0F6FA]/70 p-2.5 text-center transition-all shadow-2xs"
             >
               <div className="text-xl leading-none">{sign.symbol}</div>
@@ -313,7 +328,7 @@ export default async function HomePage({
             <div className="flex items-center gap-2">
               <CalendarDays className="h-5 w-5 text-[#016BB7]" />
               <h2 className="text-lg font-extrabold text-[#1F2937]">
-                {isGu ? "આગામી વ્રત અને તહેવારો (ડિસેમ્બર ૨૦૨૬)" : "Upcoming Vrats & Festivals (Dec 2026)"}
+                {isGu ? "આગામી વ્રત અને તહેવારો (વિ. સં. ૨૦૮૩)" : "Upcoming Vrats & Festivals (VS 2083)"}
               </h2>
             </div>
             <Link
@@ -332,7 +347,9 @@ export default async function HomePage({
               >
                 <div className="h-11 w-11 rounded-lg bg-[#016BB7] text-white flex flex-col items-center justify-center shrink-0">
                   <span className="text-sm font-black leading-none">{fest.dayNum}</span>
-                  <span className="text-[9px] font-bold uppercase opacity-90">DEC</span>
+                  <span className="text-[9px] font-bold uppercase opacity-90">
+                    {getMonthAbbr(fest.date)}
+                  </span>
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-extrabold text-[#1F2937] truncate">

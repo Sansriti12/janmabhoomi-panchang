@@ -501,7 +501,7 @@ export function KundliConfiguratorClient({ lang }: { lang: Locale }) {
                   : "border-slate-200 text-slate-700"
               }`}
             >
-              <div>{isGu ? "માત્ર ડિજિટલ PDF (ઈમેઈલ / WhatsApp)" : "Digital PDF Only (Email / WhatsApp)"}</div>
+              <div>{isGu ? "માત્ર ડિજિટલ PDF (ઈમેઈલ અને PDF વૉલ્ટ)" : "Digital PDF Only (Email & PDF Vault)"}</div>
               <div className="text-[11px] font-normal text-slate-500 mt-0.5">
                 {isGu ? "પોસ્ટલ સરનામાની જરૂર નથી — ઝડપી ડિલિવરી" : "No postal address required — fastest delivery"}
               </div>
@@ -596,7 +596,7 @@ export function KundliConfiguratorClient({ lang }: { lang: Locale }) {
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1 rounded-full bg-[#F0F6FA] px-2.5 py-0.5 text-[11px] font-extrabold text-[#016BB7]">
               <Sparkles className="h-3 w-3" />
-              <span>{activeTier.code}</span>
+              <span>{isGu ? "નિરયન કુંડળી" : "Nirayan Kundli"}</span>
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
               <Clock className="h-3.5 w-3.5" />

@@ -93,3 +93,10 @@ CREATE TABLE IF NOT EXISTS panchang_email_logs (
   sent_at             TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_panchang_email_logs_sent_at ON panchang_email_logs(sent_at DESC);
+
+-- Phase 8 Hardening: Serverless-Safe Customer OTP Table
+CREATE TABLE IF NOT EXISTS panchang_customer_otps (
+  email               VARCHAR(160) PRIMARY KEY,
+  otp_code            VARCHAR(12) NOT NULL,
+  expires_at          TIMESTAMPTZ NOT NULL
+);

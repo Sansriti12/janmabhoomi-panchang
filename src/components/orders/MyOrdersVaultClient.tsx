@@ -130,10 +130,10 @@ export function MyOrdersVaultClient({ lang }: { lang: Locale }) {
         </div>
 
         <div className="p-6 space-y-4">
-          {!otpSent && (
+          {!otpSent && process.env.NODE_ENV !== "production" && (
             <div className="space-y-1.5">
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                {isGu ? "ડેમો ગ્રાહક ઈમેઈલ:" : "Quick Demo Customer Emails:"}
+                {isGu ? "ડેમો ગ્રાહક ઈમેઈલ (Local Dev):" : "Quick Demo Customer Emails (Local Dev):"}
               </p>
               <div className="flex flex-wrap gap-2">
                 {["ramesh.patel@example.com", "meena.shah@example.com"].map((demoEmail) => (
@@ -315,11 +315,29 @@ export function MyOrdersVaultClient({ lang }: { lang: Locale }) {
                       ) : (
                         <Clock className="h-3 w-3" />
                       )}
-                      <span>{order.status}</span>
+                      <span>
+                        {order.status === "ready"
+                          ? isGu
+                            ? "તૈયાર"
+                            : "Ready"
+                          : order.status === "review"
+                          ? isGu
+                            ? "ચકાસણી"
+                            : "In Review"
+                          : order.status === "calculating"
+                          ? isGu
+                            ? "ગણતરી ચાલુ"
+                            : "Calculating"
+                          : isGu
+                          ? "પુષ્ટિ થયેલ"
+                          : "Confirmed"}
+                      </span>
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    {order.invoiceNo ? `GST Invoice: ${order.invoiceNo} • ` : ""}
+                    {order.invoiceNo
+                      ? `${isGu ? "GST બિલ" : "GST Invoice"}: ${order.invoiceNo} • `
+                      : ""}
                     Rs. {order.totalInr.toLocaleString("en-IN")}/-
                   </p>
                 </div>

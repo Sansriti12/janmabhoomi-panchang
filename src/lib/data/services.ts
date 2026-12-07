@@ -145,7 +145,7 @@ export const RASHIS: Array<{ value: string; gu: string; en: string; letters: str
 ];
 
 export const HINDU_MONTHS: Array<{ value: string; gu: string; en: string }> = [
-  { value: "Kartik", gu: "કારતક", en: "Kartik (Kartak)" },
+  { value: "Kartik", gu: "કારતક", en: "Kartik" },
   { value: "Magshar", gu: "માગશર", en: "Magshar" },
   { value: "Posh", gu: "પોષ", en: "Posh" },
   { value: "Maha", gu: "મહા", en: "Maha" },
@@ -156,7 +156,7 @@ export const HINDU_MONTHS: Array<{ value: string; gu: string; en: string }> = [
   { value: "Ashadh", gu: "અષાઢ", en: "Ashadh" },
   { value: "Shravan", gu: "શ્રાવણ", en: "Shravan" },
   { value: "Bhadarvo", gu: "ભાદરવો", en: "Bhadarvo" },
-  { value: "Aso", gu: "આસો", en: "Aso (Ashwin)" },
+  { value: "Aso", gu: "આસો", en: "Aso / Ashwin" },
 ];
 
 export const TITHIS: Array<{ value: string; gu: string; en: string }> = [

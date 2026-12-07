@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Sparkles,
   Star,
@@ -17,9 +18,30 @@ type PeriodTab = "daily" | "weekly" | "yearly2083";
 
 export function RashifalHubClient({ lang }: { lang: Locale }) {
   const isGu = lang === "gu";
+  const searchParams = useSearchParams();
   const [signs, setSigns] = useState<RashifalSign[]>(RASHIFAL_SIGNS);
-  const [selectedSlug, setSelectedSlug] = useState<string>("mesh");
+  const initialRashiParam = searchParams.get("rashi")?.toLowerCase() || "";
+  const validInitial = RASHIFAL_SIGNS.some((s) => s.slug === initialRashiParam)
+    ? initialRashiParam
+    : "mesh";
+  const [selectedSlug, setSelectedSlug] = useState<string>(validInitial);
   const [period, setPeriod] = useState<PeriodTab>("daily");
+
+  useEffect(() => {
+    const param = searchParams.get("rashi")?.toLowerCase();
+    if (param && RASHIFAL_SIGNS.some((s) => s.slug === param)) {
+      setSelectedSlug(param);
+    }
+  }, [searchParams]);
+
+  const handleSelectSign = (slug: string) => {
+    setSelectedSlug(slug);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("rashi", slug);
+      window.history.replaceState({}, "", url.toString());
+    }
+  };
 
   useEffect(() => {
     fetch("/api/cms/rashifal")
@@ -77,7 +99,7 @@ export function RashifalHubClient({ lang }: { lang: Locale }) {
             <button
               key={item.slug}
               type="button"
-              onClick={() => setSelectedSlug(item.slug)}
+              onClick={() => handleSelectSign(item.slug)}
               className={`rounded-2xl border-2 p-3 text-center transition-all cursor-pointer ${
                 active
                   ? "border-[#016BB7] bg-[#016BB7] text-white shadow-sm -translate-y-0.5"

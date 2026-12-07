@@ -1,3 +1,4 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { Locale, isValidLocale } from "@/lib/i18n/config";
 import { RashifalHubClient } from "@/components/rashifal/RashifalHubClient";
@@ -46,7 +47,9 @@ export default async function RashifalPage({
         </p>
       </div>
 
-      <RashifalHubClient lang={locale} />
+      <Suspense fallback={null}>
+        <RashifalHubClient lang={locale} />
+      </Suspense>
     </div>
   );
 }

@@ -191,7 +191,6 @@ function tryWriteLocalFile(orders: StoredOrder[]) {
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapRowToOrder(row: any, items: StoredOrderItem[]): StoredOrder {
   return {
     orderId: row.order_id,
@@ -219,7 +218,6 @@ function mapRowToOrder(row: any, items: StoredOrderItem[]): StoredOrder {
   };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapRowToItem(row: any): StoredOrderItem {
   return {
     id: row.id,

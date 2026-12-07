@@ -12,6 +12,7 @@ import {
   Truck,
   Loader2,
   Receipt,
+  ShieldCheck,
 } from "lucide-react";
 import { Locale } from "@/lib/i18n/config";
 import type { StoredOrder, OrderStatus } from "@/lib/server/orderStore";
@@ -28,7 +29,6 @@ export function TrackOrderClient({ lang }: { lang: Locale }) {
   const searchParams = useSearchParams();
 
   const [query, setQuery] = useState("");
-  const [recentIds, setRecentIds] = useState<string[]>(["JBP-2083-1042", "JBP-2083-1089"]);
   const [selectedOrder, setSelectedOrder] = useState<StoredOrder | null>(null);
   const [loading, setLoading] = useState(false);
   const [notFound, setNotFound] = useState(false);
@@ -54,25 +54,13 @@ export function TrackOrderClient({ lang }: { lang: Locale }) {
     }
   }, []);
 
+  // Only auto-fetch if an explicit ?id= query param was passed (prevents unsolicited PII exposure)
   useEffect(() => {
-    // Fetch recent order IDs from backend
-    fetch("/api/orders")
-      .then((r) => r.json())
-      .then((data) => {
-        if (Array.isArray(data.orders) && data.orders.length > 0) {
-          const ids = data.orders.map((o: { orderId: string }) => o.orderId);
-          setRecentIds(ids);
-          const idParam = searchParams.get("id");
-          if (idParam) {
-            setQuery(idParam);
-            fetchOrder(idParam);
-          } else {
-            setQuery(ids[0]);
-            fetchOrder(ids[0]);
-          }
-        }
-      })
-      .catch(() => {});
+    const idParam = searchParams.get("id");
+    if (idParam) {
+      setQuery(idParam);
+      fetchOrder(idParam);
+    }
   }, [searchParams, fetchOrder]);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -86,19 +74,19 @@ export function TrackOrderClient({ lang }: { lang: Locale }) {
 
   return (
     <div className="space-y-6">
-      {/* Search Bar */}
       <form
         onSubmit={handleSearch}
         className="rounded-2xl border border-[#016BB7]/25 bg-white p-5 shadow-xs space-y-3"
       >
         <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
-          {isGu ? "તમારો ઓર્ડર નંબર દાખલ કરો (લાઇવ સર્વર ડેટા)" : "Enter Your Order ID (Live Server Lookup)"}
+          {isGu ? "તમારો ઓર્ડર નંબર દાખલ કરો" : "Enter Your Order ID"}
         </label>
         <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
             <Search className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
             <input
               type="text"
+              required
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="JBP-2083-1042"
@@ -115,35 +103,21 @@ export function TrackOrderClient({ lang }: { lang: Locale }) {
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-          <span className="text-slate-500 font-semibold">
-            {isGu ? "તાજેતરના ઓર્ડર:" : "Recent Orders:"}
+        <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+          <span>
+            {isGu
+              ? "ગ્રાહકની ગોપનીયતા માટે સંપર્ક વિગતો સુરક્ષિત રાખવામાં આવે છે. સંપૂર્ણ ઇતિહાસ માટે 'મારા ઓર્ડર' વૉલ્ટનો ઉપયોગ કરો."
+              : "Customer contact details are masked for privacy. Use 'My Orders' vault with Email OTP for full order history."}
           </span>
-          {recentIds.map((id) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => {
-                setQuery(id);
-                fetchOrder(id);
-              }}
-              className={`rounded-full px-3 py-1 font-mono text-[11px] font-bold border cursor-pointer transition-colors ${
-                selectedOrder?.orderId === id
-                  ? "bg-[#016BB7] text-white border-[#016BB7]"
-                  : "bg-[#F0F6FA] text-[#016BB7] border-[#016BB7]/25 hover:bg-blue-100"
-              }`}
-            >
-              {id}
-            </button>
-          ))}
-        </div>
+        </p>
       </form>
 
       {notFound && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 font-semibold">
           {isGu
-            ? "આ ઓર્ડર નંબર સર્વર પર મળ્યો નથી. કૃપા કરીને સાચો ઓર્ડર નંબર તપાસો."
-            : "Order ID not found on the server. Please verify your Order ID."}
+            ? "આ ઓર્ડર નંબર મળ્યો નથી. કૃપા કરીને તમારો સાચો ઓર્ડર નંબર (દા.ત. JBP-2083-1042) તપાસો."
+            : "Order ID not found. Please check your Order ID (e.g. JBP-2083-1042) and try again."}
         </div>
       )}
 
@@ -173,11 +147,17 @@ export function TrackOrderClient({ lang }: { lang: Locale }) {
               </p>
               <p className="text-[11px] text-slate-500">
                 {isGu
-                  ? `Subtotal: Rs. ${selectedOrder.subtotalInr} + 18% GST: Rs. ${selectedOrder.gstInr}`
+                  ? `મૂળ રકમ: Rs. ${selectedOrder.subtotalInr} + ૧૮% GST: Rs. ${selectedOrder.gstInr}`
                   : `Subtotal: Rs. ${selectedOrder.subtotalInr} + 18% GST: Rs. ${selectedOrder.gstInr}`}
               </p>
               <p className="text-xs text-emerald-700 font-bold mt-0.5">
-                {selectedOrder.estimatedDelivery}
+                {selectedOrder.status === "ready"
+                  ? isGu
+                    ? "PDF તૈયાર છે અને પોસ્ટલ ડિસ્પેચ થઈ ગયું છે"
+                    : selectedOrder.estimatedDelivery
+                  : isGu
+                  ? "૩–૫ કામકાજના દિવસમાં PDF અને પોસ્ટલ ડિલિવરી"
+                  : selectedOrder.estimatedDelivery}
               </p>
             </div>
           </div>
@@ -208,7 +188,6 @@ export function TrackOrderClient({ lang }: { lang: Locale }) {
             })}
           </div>
 
-          {/* Courier & Scholar Notes */}
           {(selectedOrder.trackingNumber || selectedOrder.scholarNotes) && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               {selectedOrder.trackingNumber && (
@@ -238,7 +217,6 @@ export function TrackOrderClient({ lang }: { lang: Locale }) {
             </div>
           )}
 
-          {/* Ordered Items + Real PDF Download */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">

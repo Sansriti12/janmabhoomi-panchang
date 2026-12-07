@@ -26,6 +26,8 @@ import {
   CalendarDays,
   Star,
   Mail,
+  Menu,
+  X,
 } from "lucide-react";
 import { Locale } from "@/lib/i18n/config";
 import type { StoredOrder, OrderStatus } from "@/lib/server/orderStore";
@@ -72,6 +74,7 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
 
   // Dashboard data
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [orders, setOrders] = useState<StoredOrder[]>([]);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loadingOrders, setLoadingOrders] = useState(false);
@@ -125,6 +128,31 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
     },
     [selectOrderForEdit]
   );
+
+  // Keep selectedOrder synchronized with the active tab's queue (prevents stale order in Books tab)
+  useEffect(() => {
+    if (activeTab !== "jyotish" && activeTab !== "books") return;
+    const base =
+      activeTab === "books"
+        ? orders.filter((o) => o.items.some((i) => i.serviceCode.startsWith("panchang/vs2083-")))
+        : orders;
+    const q = searchTerm.trim().toLowerCase();
+    const visible = base.filter((o) => {
+      const matchesStatus = statusFilter === "all" || o.status === statusFilter;
+      return (
+        matchesStatus &&
+        (!q ||
+          o.orderId.toLowerCase().includes(q) ||
+          o.customerName.toLowerCase().includes(q) ||
+          o.email.toLowerCase().includes(q))
+      );
+    });
+    if (visible.length === 0) {
+      setSelectedOrder(null);
+    } else if (!selectedOrder || !visible.some((o) => o.orderId === selectedOrder.orderId)) {
+      selectOrderForEdit(visible[0]);
+    }
+  }, [activeTab, orders, statusFilter, searchTerm, selectedOrder, selectOrderForEdit]);
 
   // Check existing HttpOnly session on mount
   useEffect(() => {
@@ -341,36 +369,29 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
             {isGu ? "જન્મભૂમિ પંચાંગ એડમિન લોગિન" : "Janmabhoomi Panchang Admin Login"}
           </h2>
           <p className="text-xs text-slate-300">
-            Role-based access for Chief Admin, Jyotish Scholars & Fort Dispatch Desk.
+            {isGu
+              ? "ઓર્ડર, જ્યોતિષ રિપોર્ટ, પંચાંગ ૨૦૮૩ ડિસ્પેચ અને CMS માટે સિંગલ એડમિન લોગિન."
+              : "Single Administrator access for Orders, Jyotish Fulfillment, VS 2083 Books & CMS."}
           </p>
         </div>
 
         <div className="p-6 space-y-5">
-          {/* 1-Click Demo Role Selector */}
-          <div className="space-y-1.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Quick Staff Role Fill (Local Dev)
-            </p>
-            <div className="grid grid-cols-3 gap-2 text-[11px]">
-              {[
-                { label: "Chief Admin", e: "admin@janmabhoomi.in", p: "2083" },
-                { label: "Jyotish", e: "jyotish@janmabhoomi.in", p: "2084" },
-                { label: "Dispatch", e: "dispatch@janmabhoomi.in", p: "2085" },
-              ].map((r) => (
-                <button
-                  key={r.e}
-                  type="button"
-                  onClick={() => {
-                    setEmail(r.e);
-                    setPin(r.p);
-                  }}
-                  className="rounded-lg border border-slate-200 bg-[#F5F7FA] hover:border-[#016BB7] hover:text-[#016BB7] py-1.5 px-2 font-bold cursor-pointer transition-colors"
-                >
-                  {r.label} ({r.p})
-                </button>
-              ))}
+          {/* Local Dev Quick Fill (hidden in production) */}
+          {process.env.NODE_ENV !== "production" && (
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-[#F5F7FA] px-3 py-2 text-[11px]">
+              <span className="font-bold text-slate-600">Local Dev Admin</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail("admin@janmabhoomi.in");
+                  setPin("2083");
+                }}
+                className="rounded-md bg-white border border-slate-300 hover:border-[#016BB7] hover:text-[#016BB7] px-2.5 py-1 font-bold cursor-pointer transition-colors"
+              >
+                Fill Admin (2083)
+              </button>
             </div>
-          </div>
+          )}
 
           {authError && (
             <div className="rounded-lg bg-rose-50 border border-rose-200 p-3 text-xs font-bold text-rose-800 flex items-center gap-2">
@@ -381,7 +402,7 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Staff Email</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Admin Email</label>
               <input
                 type="email"
                 required
@@ -391,13 +412,13 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Staff Access PIN</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Admin Access PIN</label>
               <input
                 type="password"
                 required
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                placeholder="Enter PIN (2083 / 2084 / 2085)"
+                placeholder="Enter Admin Access PIN"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono tracking-widest focus:border-[#016BB7] focus:outline-none"
               />
             </div>
@@ -451,20 +472,31 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-[#F5F7FA] shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[680px]">
       {/* LEFT DEEP NAVY SIDEBAR (#0C192C — Matches Janmabhoomi Newsroom Admin) */}
-      <aside className="lg:col-span-3 xl:col-span-2 bg-[#0C192C] text-slate-200 flex flex-col justify-between">
+      <aside className="lg:col-span-3 bg-[#0C192C] text-slate-200 flex flex-col justify-between">
         <div>
-          <div className="p-4 border-b border-[#1A2D48]">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-blue-400">
-              Saurashtra Trust Admin
-            </p>
-            <p className="text-sm font-extrabold text-white mt-0.5 truncate">{staff.name}</p>
-            <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-[#1A2D48] px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-              <ShieldCheck className="h-3 w-3" />
-              <span>{staff.role}</span>
-            </span>
+          <div className="p-4 border-b border-[#1A2D48] flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-blue-400">
+                Saurashtra Trust Admin
+              </p>
+              <p className="text-sm font-extrabold text-white mt-0.5 truncate">{staff.name}</p>
+              <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-[#1A2D48] px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                <ShieldCheck className="h-3 w-3" />
+                <span>{staff.role}</span>
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              className="lg:hidden inline-flex items-center gap-1 rounded-lg border border-[#2A4266] bg-[#1A2D48] px-2.5 py-1.5 text-xs font-bold text-white cursor-pointer shrink-0"
+              aria-label="Toggle admin menu"
+            >
+              {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              <span>{mobileNavOpen ? "Close" : "Menu"}</span>
+            </button>
           </div>
 
-          <nav className="p-2.5 space-y-1">
+          <nav className={`p-2.5 space-y-1 ${mobileNavOpen ? "block" : "hidden lg:block"}`}>
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.key;
@@ -472,20 +504,23 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
                 <button
                   key={item.key}
                   type="button"
-                  onClick={() => setActiveTab(item.key)}
-                  className={`w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-xs font-bold transition-colors cursor-pointer ${
+                  onClick={() => {
+                    setActiveTab(item.key);
+                    setMobileNavOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-xs font-bold text-left transition-colors cursor-pointer ${
                     active
                       ? "bg-[#016BB7] text-white"
                       : "text-slate-300 hover:bg-[#1A2D48] hover:text-white"
                   }`}
                 >
-                  <span className="flex items-center gap-2 truncate">
+                  <span className="flex items-center gap-2 leading-snug">
                     <Icon className="h-4 w-4 shrink-0" />
-                    <span className="truncate">{item.label}</span>
+                    <span>{item.label}</span>
                   </span>
                   {typeof item.badge === "number" && (
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold shrink-0 ${
                         active ? "bg-white/20 text-white" : "bg-[#1A2D48] text-slate-300"
                       }`}
                     >
@@ -498,7 +533,11 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
           </nav>
         </div>
 
-        <div className="p-3 border-t border-[#1A2D48] space-y-2.5 text-[11px]">
+        <div
+          className={`p-3 border-t border-[#1A2D48] space-y-2.5 text-[11px] ${
+            mobileNavOpen ? "block" : "hidden lg:block"
+          }`}
+        >
           <div className="flex items-center gap-2 px-2 py-1.5 rounded bg-[#1A2D48]/80">
             <Database
               className={`h-3.5 w-3.5 shrink-0 ${
@@ -521,7 +560,7 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
       </aside>
 
       {/* RIGHT WORKSURFACE (#F5F7FA) */}
-      <div className="lg:col-span-9 xl:col-span-10 p-5 sm:p-6 space-y-5">
+      <div className="lg:col-span-9 p-5 sm:p-6 space-y-5">
         {/* Worksurface Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
           <div>
@@ -532,15 +571,17 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
               {navItems.find((n) => n.key === activeTab)?.label}
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => fetchOrders(selectedOrder?.orderId)}
-            disabled={loadingOrders}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 cursor-pointer"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loadingOrders ? "animate-spin" : ""}`} />
-            <span>Refresh Data</span>
-          </button>
+          {activeTab !== "emails" && (
+            <button
+              type="button"
+              onClick={() => fetchOrders(selectedOrder?.orderId)}
+              disabled={loadingOrders}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 cursor-pointer"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loadingOrders ? "animate-spin" : ""}`} />
+              <span>Refresh Data</span>
+            </button>
+          )}
         </div>
 
         {toast && (
@@ -558,7 +599,7 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
         {/* TAB 1: OVERVIEW & KPIS */}
         {activeTab === "overview" && stats && (
           <div className="space-y-5">
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+            <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-3.5">
               {[
                 { label: "Total Orders", val: stats.totalOrders, icon: Package, tone: "text-[#016BB7]" },
                 { label: "Paid Revenue", val: `Rs. ${stats.totalRevenueInr.toLocaleString("en-IN")}`, icon: IndianRupee, tone: "text-emerald-700" },
@@ -571,8 +612,8 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
                 return (
                   <div key={kpi.label} className="rounded-lg border border-slate-200 bg-white p-4">
                     <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
-                      <Icon className={`h-3.5 w-3.5 ${kpi.tone}`} />
-                      <span className="truncate">{kpi.label}</span>
+                      <Icon className={`h-3.5 w-3.5 shrink-0 ${kpi.tone}`} />
+                      <span className="leading-snug">{kpi.label}</span>
                     </div>
                     <p className={`text-xl font-black mt-1 ${kpi.tone}`}>{kpi.val}</p>
                   </div>

@@ -23,9 +23,7 @@ import { BrandLogo } from "@/components/shared/BrandLogo";
 import { ReaderComfortControls } from "@/components/layout/ReaderComfortControls";
 import { useCartOrders } from "@/lib/context/CartOrdersContext";
 import { ACTIVE_PUBLICATION_ID, PUBLICATIONS_LIST } from "@/lib/data/publications";
-
-export const PRINT_PANCHANG_URL =
-  "https://janmabhoominewspapers.com/panchang_subscription?ref=pnweb";
+import { computeDynamicPanchang } from "@/lib/panchang/astronomyEngine";
 
 interface HeaderProps {
   lang: Locale;
@@ -36,10 +34,23 @@ export function Header({ lang }: HeaderProps) {
   const isGu = lang === "gu";
   const { cart, setCartOpen } = useCartOrders();
   const [formattedDate, setFormattedDate] = useState<string>("");
+  const [tithiBanner, setTithiBanner] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    const todayIso = `${y}-${m}-${d}`;
+    try {
+      const p = computeDynamicPanchang(todayIso, "mumbai");
+      setTithiBanner(`${p.vikramSamvat[lang]} • ${p.tithi[lang]}`);
+    } catch {
+      setTithiBanner(
+        lang === "gu" ? "વિક્રમ સંવત ૨૦૮૩" : "Vikram Samvat 2083"
+      );
+    }
     try {
       if (lang === "gu") {
         setFormattedDate(
@@ -114,12 +125,16 @@ export function Header({ lang }: HeaderProps) {
         <div className="container-wide h-8 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 font-medium truncate">
             <span className="font-semibold text-white tracking-wide truncate">
-              {formattedDate || (isGu ? "સોમવાર, ૩૦ નવેમ્બર ૨૦૨૬" : "Monday, 30 November 2026")}
+              {formattedDate || (isGu ? "વિક્રમ સંવત ૨૦૮૩" : "Vikram Samvat 2083")}
             </span>
-            <span className="hidden md:inline-block text-white/40">|</span>
-            <span className="hidden md:inline-block text-[11px] font-bold text-amber-200 font-gujarati">
-              {isGu ? "વિક્રમ સંવત ૨૦૮૩ • કારતક વદ છઠ્ઠ" : "Vikram Samvat 2083 • Kartak Vad Chhath"}
-            </span>
+            {tithiBanner && (
+              <>
+                <span className="hidden md:inline-block text-white/40">|</span>
+                <span className="hidden md:inline-block text-[11px] font-bold text-amber-200 font-gujarati">
+                  {tithiBanner}
+                </span>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">

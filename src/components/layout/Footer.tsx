@@ -13,7 +13,6 @@ import { Locale } from "@/lib/i18n/config";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 import { PreFooterAppStrip } from "@/components/shared/AppDownloadComponents";
 import { getSisterPublications } from "@/lib/data/publications";
-import { PRINT_PANCHANG_URL } from "@/components/layout/Header";
 
 /**
  * Shared Janmabhoomi Group Footer adapted for Janmabhoomi Panchang

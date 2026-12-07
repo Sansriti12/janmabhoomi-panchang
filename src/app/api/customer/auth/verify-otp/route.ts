@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
     const otp = typeof body?.otp === "string" ? body.otp.trim() : "";
 
-    if (!email || !otp || !verifyCustomerOtp(email, otp)) {
+    if (!email || !otp || !(await verifyCustomerOtp(email, otp))) {
       return NextResponse.json({ error: "Invalid or expired 6-digit code." }, { status: 401 });
     }
 
