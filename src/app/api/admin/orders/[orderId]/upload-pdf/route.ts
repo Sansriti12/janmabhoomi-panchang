@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findOrderById, saveOrder, saveOrderPdf } from "@/lib/server/orderStore";
 import { getAdminSessionFromRequest } from "@/lib/server/adminAuth";
+import { sendReportReadyEmail } from "@/lib/server/emailNotifier";
 
 export async function POST(
   req: NextRequest,
@@ -44,6 +45,7 @@ export async function POST(
     order.updatedAt = new Date().toISOString();
 
     await saveOrder(order);
+    await sendReportReadyEmail(order).catch(() => {});
 
     return NextResponse.json({ order, uploaded: true });
   } catch (err) {

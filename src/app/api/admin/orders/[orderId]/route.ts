@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findOrderById, OrderStatus, saveOrder } from "@/lib/server/orderStore";
 import { getAdminSessionFromRequest } from "@/lib/server/adminAuth";
+import { sendReportReadyEmail } from "@/lib/server/emailNotifier";
 
 const VALID_STATUSES: OrderStatus[] = [
   "pending_payment",
@@ -29,6 +30,7 @@ export async function PATCH(
     const body = await req.json();
     const { status, courierName, trackingNumber, scholarNotes, estimatedDelivery } = body || {};
 
+    const prevStatus = order.status;
     if (status && VALID_STATUSES.includes(status)) {
       order.status = status;
     }
@@ -41,6 +43,10 @@ export async function PATCH(
 
     order.updatedAt = new Date().toISOString();
     await saveOrder(order);
+
+    if (prevStatus !== "ready" && order.status === "ready") {
+      await sendReportReadyEmail(order).catch(() => {});
+    }
 
     return NextResponse.json({ order });
   } catch (err) {

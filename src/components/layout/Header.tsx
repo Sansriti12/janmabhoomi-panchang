@@ -160,6 +160,9 @@ export function Header({ lang }: HeaderProps) {
               <Link href={`/${lang}/about`} className="hover:text-white transition-colors">
                 {isGu ? "અમારા વિશે" : "About Us"}
               </Link>
+              <Link href={`/${lang}/my-orders`} className="hover:text-white transition-colors">
+                {isGu ? "મારા ઓર્ડર" : "My Orders"}
+              </Link>
               <Link href={`/${lang}/track-order`} className="hover:text-white transition-colors">
                 {isGu ? "ઓર્ડર ટ્રેક" : "Track Order"}
               </Link>
@@ -342,6 +345,15 @@ export function Header({ lang }: HeaderProps) {
                     </li>
                   );
                 })}
+                <li>
+                  <Link
+                    href={`/${lang}/my-orders`}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-md text-sm font-semibold text-[#1F2937]/80 hover:bg-[#F0F6FA] hover:text-[#016BB7]"
+                  >
+                    {isGu ? "મારા ઓર્ડર અને PDF વૉલ્ટ" : "My Orders & PDF Vault"}
+                  </Link>
+                </li>
                 <li>
                   <Link
                     href={`/${lang}/track-order`}

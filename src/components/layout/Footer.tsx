@@ -135,6 +135,11 @@ export function Footer({ lang }: { lang: Locale }) {
                   </Link>
                 </li>
                 <li>
+                  <Link href={`/${lang}/my-orders`} className="hover:text-white hover:underline">
+                    {isGu ? "મારા ઓર્ડર (PDF વૉલ્ટ)" : "My Orders (PDF Vault)"}
+                  </Link>
+                </li>
+                <li>
                   <Link href={`/${lang}/track-order`} className="hover:text-white hover:underline">
                     {isGu ? "ઓર્ડર ટ્રેક કરો" : "Track Order"}
                   </Link>

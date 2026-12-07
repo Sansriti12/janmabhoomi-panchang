@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { CalendarDays, Plus, Trash2, Save, Sparkles } from "lucide-react";
+import { CalendarDays, Plus, Trash2, Save, Sparkles, Mail, RefreshCw } from "lucide-react";
 import type { CustomCalendarEvent } from "@/lib/server/cmsStore";
 import type { RashifalSign } from "@/lib/data/rashifalData";
+import type { EmailLogEntry } from "@/lib/server/emailNotifier";
 
 export function CalendarCmsPanel({
   onToast,
@@ -413,6 +414,98 @@ export function RashifalCmsPanel({
           </div>
         </div>
       </form>
+    </div>
+  );
+}
+
+export function EmailLogsPanel() {
+  const [logs, setLogs] = useState<EmailLogEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/emails");
+      if (res.ok) {
+        const data = await res.json();
+        setLogs(data.logs || []);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
+      <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Mail className="h-4 w-4 text-[#016BB7]" />
+          <h3 className="text-sm font-extrabold text-[#0C192C]">
+            Automated Email Notification Logs ({logs.length})
+          </h3>
+        </div>
+        <button
+          type="button"
+          onClick={load}
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+        >
+          <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
+          <span>Refresh</span>
+        </button>
+      </div>
+
+      {logs.length === 0 ? (
+        <p className="p-8 text-center text-xs text-slate-500">
+          No automated emails logged yet. Complete a checkout, mark an order Ready, or request a Customer OTP to see live email logs here.
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#F5F7FA] text-slate-600 border-b border-slate-200">
+              <tr>
+                <th className="px-4 py-2.5 font-bold">Time</th>
+                <th className="px-4 py-2.5 font-bold">Event</th>
+                <th className="px-4 py-2.5 font-bold">Recipient</th>
+                <th className="px-4 py-2.5 font-bold">Subject</th>
+                <th className="px-4 py-2.5 font-bold">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {logs.map((l) => (
+                <tr key={l.id} className="hover:bg-slate-50">
+                  <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                    {l.sentAt.replace("T", " ").slice(0, 19)}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <span className="rounded bg-blue-50 text-[#016BB7] px-2 py-0.5 text-[10px] font-bold">
+                      {l.eventType}
+                    </span>
+                  </td>
+                  <td className="px-4 py-2.5 font-semibold text-slate-800">{l.recipientEmail}</td>
+                  <td className="px-4 py-2.5 text-slate-700">{l.subject}</td>
+                  <td className="px-4 py-2.5">
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        l.providerStatus === "sent_resend"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : l.providerStatus === "sandbox_logged"
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-rose-100 text-rose-800"
+                      }`}
+                    >
+                      {l.providerStatus}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

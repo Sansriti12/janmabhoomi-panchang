@@ -25,11 +25,12 @@ import {
   AlertCircle,
   CalendarDays,
   Star,
+  Mail,
 } from "lucide-react";
 import { Locale } from "@/lib/i18n/config";
 import type { StoredOrder, OrderStatus } from "@/lib/server/orderStore";
 import type { StaffSession } from "@/lib/server/adminAuth";
-import { CalendarCmsPanel, RashifalCmsPanel } from "@/components/admin/AdminCmsPanels";
+import { CalendarCmsPanel, RashifalCmsPanel, EmailLogsPanel } from "@/components/admin/AdminCmsPanels";
 
 interface AdminStats {
   totalOrders: number;
@@ -43,7 +44,7 @@ interface AdminStats {
   storageMode: "postgresql" | "local_fallback";
 }
 
-type AdminTab = "overview" | "jyotish" | "books" | "billing" | "calendar_cms" | "rashifal_cms";
+type AdminTab = "overview" | "jyotish" | "books" | "billing" | "calendar_cms" | "rashifal_cms" | "emails";
 
 function downloadCsv(filename: string, rows: string[][]) {
   const csv = rows
@@ -444,6 +445,7 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
     { key: "billing", label: "GST & Razorpay Ledger", icon: Receipt },
     { key: "calendar_cms", label: "Calendar & Festivals CMS", icon: CalendarDays },
     { key: "rashifal_cms", label: "Rashifal Editorial CMS", icon: Star },
+    { key: "emails", label: "Email Notification Logs", icon: Mail },
   ];
 
   return (
@@ -959,6 +961,9 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
 
         {/* TAB 6: RASHIFAL EDITORIAL CMS */}
         {activeTab === "rashifal_cms" && <RashifalCmsPanel onToast={setToast} />}
+
+        {/* TAB 7: EMAIL NOTIFICATION LOGS */}
+        {activeTab === "emails" && <EmailLogsPanel />}
       </div>
     </div>
   );

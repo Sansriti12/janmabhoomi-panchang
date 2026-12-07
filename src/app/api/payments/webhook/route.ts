@@ -4,6 +4,7 @@ import {
   saveOrder,
   verifyRazorpayWebhookSignature,
 } from "@/lib/server/orderStore";
+import { sendOrderConfirmedEmail } from "@/lib/server/emailNotifier";
 
 /**
  * Razorpay Server-to-Server Webhook Handler
@@ -37,6 +38,7 @@ export async function POST(req: NextRequest) {
           order.invoiceNo = order.invoiceNo || order.orderId.replace("JBP-", "INV-");
           order.updatedAt = new Date().toISOString();
           await saveOrder(order);
+          await sendOrderConfirmedEmail(order).catch(() => {});
         }
       }
     }

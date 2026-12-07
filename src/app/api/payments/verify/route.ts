@@ -4,6 +4,7 @@ import {
   saveOrder,
   verifyRazorpaySignature,
 } from "@/lib/server/orderStore";
+import { sendOrderConfirmedEmail } from "@/lib/server/emailNotifier";
 
 export async function POST(req: NextRequest) {
   try {
@@ -50,6 +51,7 @@ export async function POST(req: NextRequest) {
     order.updatedAt = new Date().toISOString();
 
     await saveOrder(order);
+    await sendOrderConfirmedEmail(order).catch(() => {});
 
     return NextResponse.json({
       verified: true,
