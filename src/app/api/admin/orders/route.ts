@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readAllOrders } from "@/lib/server/orderStore";
 import { getAdminSessionFromRequest } from "@/lib/server/adminAuth";
-import { isPostgresConfigured } from "@/lib/server/db";
+import { ensurePgSchema } from "@/lib/server/db";
 
 export async function GET(req: NextRequest) {
   const staff = getAdminSessionFromRequest(req);
@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
     readyCount: orders.filter((o) => o.status === "ready").length,
     bookOrdersCount: bookOrders.length,
     nriOrdersCount: nriOrders.length,
-    storageMode: isPostgresConfigured() ? "postgresql" : "local_fallback",
+    storageMode: (await ensurePgSchema()) ? "postgresql" : "local_fallback",
   };
 
   return NextResponse.json({ orders, stats, staff });

@@ -82,9 +82,19 @@ CREATE TABLE IF NOT EXISTS panchang_order_pdfs (
 export async function ensurePgSchema(): Promise<Pool | null> {
   const pool = getPgPool();
   if (!pool) return null;
-  if (!globalThis.__jbpSchemaInitialized) {
-    await pool.query(INIT_SQL);
-    globalThis.__jbpSchemaInitialized = true;
+  try {
+    if (!globalThis.__jbpSchemaInitialized) {
+      await pool.query(INIT_SQL);
+      globalThis.__jbpSchemaInitialized = true;
+    } else {
+      await pool.query("SELECT 1");
+    }
+    return pool;
+  } catch (err) {
+    console.warn(
+      "[Janmabhoomi Panchang] PostgreSQL temporarily unreachable, using local fallback:",
+      err instanceof Error ? err.message : String(err)
+    );
+    return null;
   }
-  return pool;
 }
