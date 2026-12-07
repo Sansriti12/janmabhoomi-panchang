@@ -196,7 +196,7 @@ export function MyOrdersVaultClient({ lang }: { lang: Locale }) {
                   : `A 6-digit sign-in code was sent to ${emailInput}.`}
                 {sandboxHint && (
                   <p className="mt-1.5 font-mono font-extrabold text-emerald-700">
-                    Sandbox Dev Code: {sandboxHint}
+                    {isGu ? `તમારો ૬ અંકનો કોડ: ${sandboxHint}` : `Your 6-digit code: ${sandboxHint}`}
                   </p>
                 )}
               </div>

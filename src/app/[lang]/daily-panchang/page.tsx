@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Locale, isValidLocale } from "@/lib/i18n/config";
 import { DailyPanchangPanel } from "@/components/panchang/DailyPanchangPanel";
-import { CalendarDays, Sparkles, ArrowRight } from "lucide-react";
+import { CalendarDays, ScrollText, ArrowRight } from "lucide-react";
 
 export async function generateMetadata({
   params,
@@ -33,10 +33,10 @@ export default async function DailyPanchangPage({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <span className="text-xs font-extrabold uppercase tracking-wider text-[#016BB7]">
-            {isGu ? "ખગોળસિદ્ધ સૂક્ષ્મ નિરયન પંચાંગ" : "Khagolsiddh Sukshma Nirayan Almanac"}
+            {isGu ? "ખગોળસિદ્ધ સૂક્ષ્મ નિરયન પંચાંગ" : "Janmabhoomi Daily Panchang"}
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-[#1F2937] mt-1">
-            {isGu ? "દૈનિક પંચાંગ અને શુભ ચોઘડિયા" : "Daily Panchang & Live Choghadiya"}
+            {isGu ? "દૈનિક પંચાંગ અને શુભ ચોઘડિયા" : "Daily Panchang & Choghadiya"}
           </h1>
         </div>
         <Link
@@ -54,7 +54,7 @@ export default async function DailyPanchangPage({
       <div className="rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 via-white to-[#F0F6FA] p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-800">
-            <Sparkles className="h-4 w-4" />
+            <ScrollText className="h-4 w-4" />
             <span>{isGu ? "વ્યક્તિગત શુભ મુહૂર્ત કે કુંડળી જોઈએ છે?" : "Need a Personalized Muhurat or Kundli?"}</span>
           </div>
           <p className="text-sm text-slate-700">

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import {
-  Sparkles,
+  ScrollText,
   CheckCircle2,
   Globe2,
   Eye,
@@ -595,7 +595,7 @@ export function KundliConfiguratorClient({ lang }: { lang: Locale }) {
         <div className="rounded-2xl border-2 border-[#016BB7]/30 bg-white p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1 rounded-full bg-[#F0F6FA] px-2.5 py-0.5 text-[11px] font-extrabold text-[#016BB7]">
-              <Sparkles className="h-3 w-3" />
+              <ScrollText className="h-3 w-3" />
               <span>{isGu ? "નિરયન કુંડળી" : "Nirayan Kundli"}</span>
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">

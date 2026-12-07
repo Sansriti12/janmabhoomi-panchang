@@ -171,7 +171,7 @@ export function CartDrawer({ lang }: { lang: Locale }) {
         razorpay_order_id: razorpay.orderId,
         razorpay_payment_id: razorpay.sandboxPaymentId,
         razorpay_signature: razorpay.sandboxSignature,
-        paymentMethod: `${paymentMethod} (Razorpay Sandbox)`,
+        paymentMethod,
       });
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Checkout failed.");
@@ -286,8 +286,8 @@ export function CartDrawer({ lang }: { lang: Locale }) {
 
               <div className="rounded-lg bg-[#F0F6FA] border border-[#016BB7]/20 p-3 text-xs text-[#0B3558]">
                 {isGu
-                  ? "Razorpay HMAC-SHA256 ચકાસણી સાથે સુરક્ષિત ચેકઆઉટ. લાઇવ Razorpay કી ન હોય ત્યારે સેન્ડબોક્સ મોડમાં સુરક્ષિત રીતે કાર્ય કરે છે."
-                  : "Secured by Razorpay HMAC-SHA256 verification. Uses Live Razorpay Checkout when keys are set, or signed Sandbox Mode locally."}
+                  ? "Razorpay દ્વારા ૧૦૦% સુરક્ષિત ઓનલાઇન ચુકવણી (UPI, કાર્ડ અને નેટબેંકિંગ)."
+                  : "100% safe & secure online payment via Razorpay (UPI, Cards & NetBanking)."}
               </div>
 
               <div className="space-y-3">

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { CalendarDays, Plus, Trash2, Save, Sparkles, Mail, RefreshCw } from "lucide-react";
+import { CalendarDays, Plus, Trash2, Save, Star, Mail, RefreshCw } from "lucide-react";
 import type { CustomCalendarEvent } from "@/lib/server/cmsStore";
 import type { RashifalSign } from "@/lib/data/rashifalData";
 import type { EmailLogEntry } from "@/lib/server/emailNotifier";
@@ -174,7 +174,7 @@ export function CalendarCmsPanel({
             Published Custom Calendar Events ({events.length})
           </h3>
           <span className="text-[11px] font-semibold text-slate-500">
-            Merged live with 12-Month VS 2083 Almanac
+            Shown automatically on the 12-Month VS 2083 Calendar
           </span>
         </div>
         {events.length === 0 ? (
@@ -273,7 +273,7 @@ export function RashifalCmsPanel({
       if (res.ok) {
         onToast({
           type: "ok",
-          text: `Updated ${selectedSlug.toUpperCase()} Rashifal live in PostgreSQL!`,
+          text: `Updated ${selectedSlug.toUpperCase()} Rashifal successfully!`,
         });
         const refreshed = await fetch("/api/admin/cms/rashifal").then((r) => r.json());
         if (refreshed?.signs) setSigns(refreshed.signs);
@@ -310,7 +310,7 @@ export function RashifalCmsPanel({
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-2">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#016BB7]" />
+            <Star className="h-4 w-4 text-[#016BB7]" />
             <h3 className="text-sm font-extrabold text-[#0C192C]">
               Bilingual Rashifal Editor — {selectedSlug.toUpperCase()}
             </h3>
@@ -445,7 +445,7 @@ export function EmailLogsPanel() {
         <div className="flex items-center gap-2">
           <Mail className="h-4 w-4 text-[#016BB7]" />
           <h3 className="text-sm font-extrabold text-[#0C192C]">
-            Automated Email Notification Logs ({logs.length})
+            Sent Emails ({logs.length})
           </h3>
         </div>
         <button
@@ -482,7 +482,13 @@ export function EmailLogsPanel() {
                   </td>
                   <td className="px-4 py-2.5">
                     <span className="rounded bg-blue-50 text-[#016BB7] px-2 py-0.5 text-[10px] font-bold">
-                      {l.eventType}
+                      {l.eventType === "ORDER_CONFIRMED"
+                        ? "Order Confirmed"
+                        : l.eventType === "REPORT_READY"
+                        ? "Report Ready"
+                        : l.eventType === "CUSTOMER_OTP"
+                        ? "Login Code (OTP)"
+                        : l.eventType}
                     </span>
                   </td>
                   <td className="px-4 py-2.5 font-semibold text-slate-800">{l.recipientEmail}</td>
@@ -497,7 +503,11 @@ export function EmailLogsPanel() {
                           : "bg-rose-100 text-rose-800"
                       }`}
                     >
-                      {l.providerStatus}
+                      {l.providerStatus === "sent_resend"
+                        ? "Sent"
+                        : l.providerStatus === "sandbox_logged"
+                        ? "Saved (Test Mode)"
+                        : "Failed"}
                     </span>
                   </td>
                 </tr>

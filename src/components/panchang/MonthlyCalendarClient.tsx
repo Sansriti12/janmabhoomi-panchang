@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { CalendarDays, Sparkles, Star, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarDays, Star, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Locale } from "@/lib/i18n/config";
 import { CalendarFestivalDay } from "@/lib/data/panchangData";
 import { FULL_VS2083_CALENDARS } from "@/lib/data/vs2083Calendar";
@@ -220,7 +220,7 @@ export function MonthlyCalendarClient({ lang }: { lang: Locale }) {
                 <span className="text-xs font-extrabold uppercase tracking-wider text-[#016BB7]">
                   {selectedDay.date}
                 </span>
-                <Sparkles className="h-4 w-4 text-amber-600" />
+                <Star className="h-4 w-4 text-amber-600" />
               </div>
               <h3 className="text-base font-extrabold text-[#1F2937]">
                 {selectedDay.festival

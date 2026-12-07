@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Sparkles,
+  ScrollText,
   HeartHandshake,
   CalendarClock,
   Compass,
@@ -57,14 +57,14 @@ export default async function HomePage({
   const serviceHubs = [
     {
       href: `/${locale}/kundli`,
-      icon: Sparkles,
-      badge: isGu ? "૫ વિકલ્પો • ભારત અને વિદેશ" : "5 Tiers • India & NRI",
+      icon: ScrollText,
+      badge: isGu ? "૫ વિકલ્પો • ભારત અને વિદેશ" : "5 Options • India & NRI",
       title: isGu ? "જન્મ કુંડળી (નિરયન ગણિત અને ભાવફળ)" : "Janma Kundli (Nirayan Ganit & Bhavfal)",
       desc: isGu
         ? "ભારત અને વિદેશમાં જન્મેલા બાળકો માટે સૂક્ષ્મ નિરયન ગણિત, D.S.T. ગણતરી અને ૧૨ ભાવોનું વિસ્તૃત ભાવફળ."
-        : "Precision Nirayan Ganit & 12-house Bhavfal life readings for births in India or abroad (with automatic D.S.T. support).",
+        : "Accurate Nirayan Kundli & 12-house life reading for births in India or abroad (with automatic D.S.T. support).",
       price: isGu ? "શરૂઆત Rs. 649/- થી" : "Starts at Rs. 649/-",
-      cta: isGu ? "કુંડળી કન્ફિગર કરો" : "Configure Kundli",
+      cta: isGu ? "કુંડળી ઓર્ડર કરો" : "Order Kundli",
       accent: "border-t-[#016BB7]",
     },
     {
@@ -121,11 +121,10 @@ export default async function HomePage({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="max-w-3xl space-y-2">
             <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-extrabold text-amber-800">
-              <span>✨</span>
               <span>
                 {isGu
                   ? "૧૯૩૪થી સૌરાષ્ટ્ર ટ્રસ્ટનું પ્રમાણભૂત ખગોળસિદ્ધ પંચાંગ"
-                  : "Saurashtra Trust's Authentic Astronomical Almanac Since 1934"}
+                  : "Trusted Janmabhoomi Panchang by Saurashtra Trust Since 1934"}
               </span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-black text-[#0B2239] tracking-tight leading-tight font-gujarati">
@@ -145,7 +144,7 @@ export default async function HomePage({
               href={`/${locale}/kundli`}
               className="inline-flex items-center gap-2 rounded-xl bg-[#016BB7] hover:bg-[#015a99] text-white px-5 py-2.5 text-sm font-bold shadow-sm transition-colors"
             >
-              <Sparkles className="h-4 w-4" />
+              <ScrollText className="h-4 w-4" />
               <span>{isGu ? "જ્યોતિષ સેવા ઓર્ડર કરો" : "Order Jyotish Services"}</span>
             </Link>
             <Link
@@ -175,8 +174,8 @@ export default async function HomePage({
           </div>
           <p className="text-xs text-slate-600 max-w-md">
             {isGu
-              ? "તમામ ૧૨ જન્મભૂમિ પંચાંગ સેવાઓ હવે સરળ ઓનલાઇન કન્ફિગરેટર, સ્પષ્ટ કિંમત અને ડિજિટલ PDF + પોસ્ટલ ડિલિવરી સાથે."
-              : "All 12 official Janmabhoomi Panchang services unified into guided configurators with transparent GST pricing & PDF/postal delivery."}
+              ? "તમામ ૧૨ જન્મભૂમિ પંચાંગ સેવાઓ હવે સરળ ઓનલાઇન ફોર્મ, સ્પષ્ટ GST કિંમત અને PDF + પોસ્ટલ ડિલિવરી સાથે."
+              : "Order all 12 official Janmabhoomi Panchang services online with clear GST pricing and PDF or postal delivery."}
           </p>
         </div>
 
@@ -277,7 +276,7 @@ export default async function HomePage({
               <p className="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-2xl">
                 {isGu
                   ? "સંપૂર્ણ વર્ષના દૈનિક ગ્રહમાન, તિથિ, તહેવારો, ગ્રહણ, લગ્ન-ઉપનયન મુહૂર્તો અને વાર્ષિક રાશિફળ સાથેની પ્રતિષ્ઠિત વાર્ષિક પુસ્તિકા. ભારત અને વિદેશમાં ડિલિવરી ઉપલબ્ધ."
-                  : "Complete annual almanac featuring planetary ephemeris, festivals, eclipses, marriage/upnayan muhurats, and yearly Rashifal. Doorstep delivery available across India & worldwide."}
+                  : "Complete yearly book with daily Tithi, festivals, eclipses, marriage & Upnayan Muhurat dates, and yearly Rashifal. Doorstep delivery across India & worldwide."}
               </p>
               <div className="pt-2 flex flex-wrap gap-3">
                 <Link
@@ -312,7 +311,7 @@ export default async function HomePage({
                 <div className="rounded-lg bg-white/10 py-2 px-2 text-[10px] text-amber-100 leading-snug">
                   {isGu
                     ? "ખગોળસિદ્ધ સૂક્ષ્મ નિરયન ભારતીય પંચાંગ"
-                    : "Khagolsiddh Sukshma Nirayan Bharatiya Almanac"}
+                    : "Khagolsiddh Sukshma Nirayan Bharatiya Panchang"}
                 </div>
                 <p className="text-[10px] font-bold text-white/80">2026 – 2027</p>
               </div>

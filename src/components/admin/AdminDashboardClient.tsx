@@ -15,7 +15,7 @@ import {
   Search,
   Download,
   LayoutDashboard,
-  Sparkles,
+  ScrollText,
   BookOpen,
   Receipt,
   Printer,
@@ -220,7 +220,7 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
         setToast({
           type: "ok",
           text: isGu
-            ? `ઓર્ડર ${selectedOrder.orderId} PostgreSQL માં અપડેટ થયો!`
+            ? `ઓર્ડર ${selectedOrder.orderId} સફળતાપૂર્વક અપડેટ થયો!`
             : `Order ${selectedOrder.orderId} saved successfully!`,
         });
         await fetchOrders(selectedOrder.orderId);
@@ -370,8 +370,8 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
           </h2>
           <p className="text-xs text-slate-300">
             {isGu
-              ? "ઓર્ડર, જ્યોતિષ રિપોર્ટ, પંચાંગ ૨૦૮૩ ડિસ્પેચ અને CMS માટે સિંગલ એડમિન લોગિન."
-              : "Single Administrator access for Orders, Jyotish Fulfillment, VS 2083 Books & CMS."}
+              ? "ઓર્ડર, જ્યોતિષ રિપોર્ટ, પંચાંગ ૨૦૮૩ પુસ્તિકા, કેલેન્ડર અને રાશિફળ માટે એડમિન લોગિન."
+              : "Administrator access for Orders, Jyotish Reports, VS 2083 Books, Calendar & Rashifal."}
           </p>
         </div>
 
@@ -460,13 +460,13 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
     icon: React.ElementType;
     badge?: number;
   }> = [
-    { key: "overview", label: "Overview & KPIs", icon: LayoutDashboard },
-    { key: "jyotish", label: "Jyotish Fulfillment", icon: Sparkles, badge: jyotishOrders.length },
-    { key: "books", label: "VS 2083 Books & CSV", icon: BookOpen, badge: bookOrders.length },
-    { key: "billing", label: "GST & Razorpay Ledger", icon: Receipt },
-    { key: "calendar_cms", label: "Calendar & Festivals CMS", icon: CalendarDays },
-    { key: "rashifal_cms", label: "Rashifal Editorial CMS", icon: Star },
-    { key: "emails", label: "Email Notification Logs", icon: Mail },
+    { key: "overview", label: "Overview", icon: LayoutDashboard },
+    { key: "jyotish", label: "Jyotish Orders", icon: ScrollText, badge: jyotishOrders.length },
+    { key: "books", label: "VS 2083 Book Orders", icon: BookOpen, badge: bookOrders.length },
+    { key: "billing", label: "Billing & GST Report", icon: Receipt },
+    { key: "calendar_cms", label: "Calendar & Festivals", icon: CalendarDays },
+    { key: "rashifal_cms", label: "Rashifal Editor", icon: Star },
+    { key: "emails", label: "Sent Emails", icon: Mail },
   ];
 
   return (
@@ -545,7 +545,7 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
               }`}
             />
             <span className="truncate font-semibold">
-              {stats?.storageMode === "postgresql" ? "PostgreSQL Live" : "Local Fallback"}
+              {stats?.storageMode === "postgresql" ? "Database Connected" : "Local Storage Mode"}
             </span>
           </div>
           <button
@@ -630,7 +630,7 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
                   onClick={() => setActiveTab("jyotish")}
                   className="text-xs font-bold text-[#016BB7] hover:underline cursor-pointer"
                 >
-                  Open Fulfillment Workspace →
+                  View All Orders →
                 </button>
               </div>
               <div className="overflow-x-auto">
@@ -806,9 +806,8 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
                           className="rounded-lg border border-slate-200 bg-[#F5F7FA] p-3 text-xs space-y-1"
                         >
                           <div className="flex items-center gap-2 font-extrabold text-[#0C192C]">
-                            <FileText className="h-4 w-4 text-[#016BB7]" />
+                            <FileText className="h-4 w-4 text-[#016BB7] shrink-0" />
                             <span>{item.titleEn}</span>
-                            <span className="text-[#016BB7]">({item.serviceCode})</span>
                           </div>
                           <p className="text-slate-700">
                             <strong>Applicant:</strong> {item.applicantName} — {item.detailsSummary}
@@ -839,7 +838,7 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
                       <Upload className="h-5 w-5 text-[#016BB7] mx-auto mb-1" />
                       <p className="text-xs font-bold text-slate-700">
                         {uploading
-                          ? "Uploading PDF to PostgreSQL..."
+                          ? "Uploading PDF..."
                           : "Drag & drop completed Kundli/Melapak PDF here (max 25 MB)"}
                       </p>
                       <label className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#016BB7] hover:bg-[#015a99] text-white px-3.5 py-1.5 text-xs font-bold cursor-pointer">
@@ -922,7 +921,7 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
                           disabled={saving}
                           className="rounded-lg bg-[#016BB7] hover:bg-[#015a99] text-white px-5 py-2 text-xs font-extrabold cursor-pointer"
                         >
-                          {saving ? "Saving..." : "Save Fulfillment Update"}
+                          {saving ? "Saving..." : "Save Changes"}
                         </button>
                       </div>
                     </form>

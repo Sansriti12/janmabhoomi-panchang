@@ -7,7 +7,7 @@ import {
   ShoppingBag,
   Globe2,
   ShieldCheck,
-  Sparkles,
+  Sun,
   Truck,
   FileText,
 } from "lucide-react";
@@ -32,7 +32,7 @@ const EDITIONS: PanchangEdition[] = [
     titleGu: "પ્રિન્ટ પુસ્તિકા — ભારત ડિલિવરી",
     titleEn: "Annual Print Book — India Delivery",
     descGu: "સંપૂર્ણ વિક્રમ સંવત ૨૦૮૩ પ્રિન્ટ પંચાંગ પુસ્તિકા, ભારતમાં પોસ્ટલ ડિલિવરી સહિત.",
-    descEn: "Complete Vikram Samvat 2083 printed almanac booklet with India Post doorstep delivery.",
+    descEn: "Complete Vikram Samvat 2083 printed Panchang book with India Post doorstep delivery.",
     priceInr: 180,
     deliveryMode: "print_india",
   },
@@ -41,7 +41,7 @@ const EDITIONS: PanchangEdition[] = [
     titleGu: "કોમ્બો — પ્રિન્ટ પુસ્તિકા + ડિજિટલ PDF",
     titleEn: "Combo — Print Book + Digital E-Panchang PDF",
     descGu: "પ્રિન્ટ પુસ્તિકા ઘરે બેઠા + મોબાઇલ/ટેબ્લેટ માટે તાત્કાલિક ડિજિટલ PDF આવૃત્તિ.",
-    descEn: "Printed almanac delivered to your home plus instant Digital PDF for mobile & tablet.",
+    descEn: "Printed Panchang book delivered to your home plus instant Digital PDF for mobile & tablet.",
     priceInr: 250,
     deliveryMode: "print_india",
     badgeGu: "સૌથી લોકપ્રિય",
@@ -61,7 +61,7 @@ const EDITIONS: PanchangEdition[] = [
     titleGu: "પ્રિન્ટ પુસ્તિકા — વિદેશ ડિલિવરી (NRI / Global)",
     titleEn: "Annual Print Book — International Dispatch",
     descGu: "UK, USA, Canada, Kenya, Australia અને અન્ય દેશોમાં એર-મેઇલ/કુરિયર ડિલિવરી સહિત.",
-    descEn: "Printed VS 2083 almanac dispatched internationally to UK, USA, Canada, Africa & Australia.",
+    descEn: "Printed VS 2083 Panchang book dispatched internationally to UK, USA, Canada, Africa & Australia.",
     priceInr: 950,
     deliveryMode: "print_intl",
   },
@@ -300,7 +300,7 @@ export function BuyPanchangClient({ lang }: { lang: Locale }) {
             <p className="text-[11px] text-blue-100">
               {isGu
                 ? "ખગોળસિદ્ધ સૂક્ષ્મ નિરયન ભારતીય પંચાંગ"
-                : "Khagolsiddh Sukshma Nirayan Bharatiya Almanac"}
+                : "Khagolsiddh Sukshma Nirayan Bharatiya Panchang"}
             </p>
           </div>
 
@@ -315,7 +315,7 @@ export function BuyPanchangClient({ lang }: { lang: Locale }) {
 
           <ul className="space-y-2 text-xs text-slate-700">
             {[
-              { icon: Sparkles, text: isGu ? "સંપૂર્ણ વર્ષના દૈનિક તિથિ, નક્ષત્ર, યોગ, કરણ અને ગ્રહમાન" : "Full-year daily Tithi, Nakshatra, Yoga, Karana & ephemeris" },
+              { icon: Sun, text: isGu ? "સંપૂર્ણ વર્ષના દૈનિક તિથિ, નક્ષત્ર, યોગ, કરણ અને ગ્રહમાન" : "Full-year daily Tithi, Nakshatra, Yoga, Karana & planetary timings" },
               { icon: BookOpen, text: isGu ? "લગ્ન, ઉપનયન, વાસ્તુ મુહૂર્તો અને ગ્રહણની સચોટ વિગતો" : "Marriage, Upnayan, Vastu Muhurats & Eclipse timings" },
               { icon: FileText, text: isGu ? "તમામ ૧૨ રાશીઓનું વાર્ષિક સંવત ૨૦૮૩ ફળકથન" : "Complete Vikram Samvat 2083 yearly Rashifal for 12 signs" },
               { icon: Truck, text: isGu ? "ભારત અને વિદેશમાં સુરક્ષિત પોસ્ટલ ડિસ્પેચ" : "Safe postal dispatch across India & global diaspora" },

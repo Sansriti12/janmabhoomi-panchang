@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  Sparkles,
+  ScrollText,
   Star,
   Share2,
   ArrowRight,
@@ -184,7 +184,7 @@ export function RashifalHubClient({ lang }: { lang: Locale }) {
             {/* Forecast Body */}
             <div className="space-y-2">
               <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-amber-700">
-                <Sparkles className="h-3.5 w-3.5" />
+                <Star className="h-3.5 w-3.5" />
                 <span>{periodLabel}</span>
               </span>
               <p className="text-sm sm:text-base text-slate-800 leading-relaxed font-medium">
@@ -247,7 +247,7 @@ export function RashifalHubClient({ lang }: { lang: Locale }) {
                 href={`/${lang}/kundli`}
                 className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#016BB7] hover:bg-[#015a99] text-white py-2.5 text-xs font-bold"
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <ScrollText className="h-3.5 w-3.5" />
                 <span>{isGu ? "કુંડળી બનાવો (Rs. 649 થી)" : "Order Kundli (From Rs. 649)"}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>

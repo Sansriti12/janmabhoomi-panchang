@@ -10,7 +10,7 @@ import {
   PackageSearch,
   BookOpen,
   ExternalLink,
-  Sparkles,
+  ScrollText,
 } from "lucide-react";
 import {
   FacebookIcon,
@@ -317,7 +317,7 @@ export function Header({ lang }: HeaderProps) {
               href={`/${lang}/kundli`}
               className="inline-flex items-center gap-1 rounded-full bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-1 text-xs font-extrabold tracking-wide whitespace-nowrap transition-colors shadow-xs shrink-0"
             >
-              <Sparkles className="h-3 w-3" />
+              <ScrollText className="h-3.5 w-3.5" />
               <span>{isGu ? "કુંડળી બનાવો" : "Order Kundli"}</span>
             </Link>
           </nav>
