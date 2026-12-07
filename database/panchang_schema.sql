@@ -54,3 +54,42 @@ CREATE INDEX IF NOT EXISTS idx_panchang_orders_status ON panchang_orders(status)
 CREATE INDEX IF NOT EXISTS idx_panchang_orders_email ON panchang_orders(email);
 CREATE INDEX IF NOT EXISTS idx_panchang_orders_razorpay_order ON panchang_orders(razorpay_order_id);
 CREATE INDEX IF NOT EXISTS idx_panchang_orders_created_at ON panchang_orders(created_at DESC);
+
+-- Phase 7: Editorial CMS Tables (Calendar & Festivals + Bilingual Rashifal)
+CREATE TABLE IF NOT EXISTS panchang_calendar_events (
+  id                  VARCHAR(64) PRIMARY KEY,
+  event_date          VARCHAR(16) NOT NULL,
+  title_gu            VARCHAR(255) NOT NULL,
+  title_en            VARCHAR(255) NOT NULL,
+  tithi_gu            VARCHAR(160) NOT NULL DEFAULT '',
+  tithi_en            VARCHAR(160) NOT NULL DEFAULT '',
+  tag                 VARCHAR(32) NOT NULL DEFAULT 'festival',
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS panchang_rashifal_overrides (
+  sign_slug           VARCHAR(32) PRIMARY KEY,
+  daily_gu            TEXT NOT NULL,
+  daily_en            TEXT NOT NULL,
+  weekly_gu           TEXT NOT NULL,
+  weekly_en           TEXT NOT NULL,
+  yearly_gu           TEXT NOT NULL,
+  yearly_en           TEXT NOT NULL,
+  lucky_color_gu      VARCHAR(80) NOT NULL,
+  lucky_color_en      VARCHAR(80) NOT NULL,
+  lucky_number        VARCHAR(16) NOT NULL,
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Phase 8: Automated Email Notification Audit Log
+CREATE TABLE IF NOT EXISTS panchang_email_logs (
+  id                  VARCHAR(64) PRIMARY KEY,
+  order_id            VARCHAR(32),
+  recipient_email     VARCHAR(160) NOT NULL,
+  event_type          VARCHAR(40) NOT NULL,
+  subject             VARCHAR(255) NOT NULL,
+  provider_status     VARCHAR(32) NOT NULL,
+  preview_note        TEXT NOT NULL DEFAULT '',
+  sent_at             TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_panchang_email_logs_sent_at ON panchang_email_logs(sent_at DESC);
