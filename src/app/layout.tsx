@@ -13,11 +13,12 @@ export const metadata: Metadata = {
     "જન્મભૂમિ પંચાંગ — સૌરાષ્ટ્ર ટ્રસ્ટનું પ્રમાણભૂત ખગોળશાસ્ત્રીય પંચાંગ (સ્થાપના ૧૯૩૪). દૈનિક પંચાંગ, શુભ ચોઘડિયા, કુંડળી, લગ્ન મેળાપક, મુહૂર્ત અને વિક્રમ સંવત ૨૦૮૩ પંચાંગ.",
   icons: {
     icon: [
-      { url: "/assets/logos/janmabhoomi-circle-logo.png", type: "image/png", sizes: "512x512" },
-      { url: "/favicon.png", type: "image/png", sizes: "64x64" },
-      { url: "/favicon.ico", sizes: "any" },
+      { url: "/panchang-favicon.svg?v=3", type: "image/svg+xml" },
+      { url: "/favicon.png?v=3", type: "image/png", sizes: "64x64" },
+      { url: "/favicon.ico?v=3", sizes: "any" },
     ],
-    apple: "/apple-touch-icon.png",
+    shortcut: "/panchang-favicon.svg?v=3",
+    apple: "/apple-touch-icon.png?v=3",
   },
 };
 

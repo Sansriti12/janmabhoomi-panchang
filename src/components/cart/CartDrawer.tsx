@@ -319,7 +319,7 @@ export function CartDrawer({ lang }: { lang: Locale }) {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    {isGu ? "મોબાઇલ / WhatsApp નંબર *" : "Mobile / WhatsApp Number *"}
+                    {isGu ? "મોબાઇલ નંબર *" : "Mobile Number *"}
                   </label>
                   <input
                     type="tel"
@@ -409,7 +409,17 @@ export function CartDrawer({ lang }: { lang: Locale }) {
                   </p>
                   <div className="pt-1 flex items-center justify-between text-xs">
                     <span className="rounded bg-blue-50 text-[#016BB7] px-2 py-0.5 font-semibold">
-                      {item.serviceCode}
+                      {item.deliveryMode === "print_intl"
+                        ? isGu
+                          ? "PDF + વિદેશી પોસ્ટ"
+                          : "PDF + International Post"
+                        : item.deliveryMode === "print_india"
+                        ? isGu
+                          ? "PDF + પ્રિન્ટ બુકલેટ"
+                          : "PDF + Print Booklet"
+                        : isGu
+                        ? "ડિજિટલ PDF ડિલિવરી"
+                        : "Digital PDF Delivery"}
                     </span>
                     <span className="text-sm font-extrabold text-[#016BB7]">
                       Rs. {item.priceInr.toLocaleString("en-IN")}/-
@@ -426,7 +436,7 @@ export function CartDrawer({ lang }: { lang: Locale }) {
           <div className="p-5 border-t border-slate-200 bg-slate-50 space-y-3">
             <div className="space-y-1 text-xs text-slate-600">
               <div className="flex justify-between">
-                <span>{isGu ? "સેવા મૂલ્ય (Subtotal)" : "Taxable Value"}</span>
+                <span>{isGu ? "સેવા મૂલ્ય" : "Taxable Value"}</span>
                 <span>Rs. {subtotalInr.toLocaleString("en-IN")}/-</span>
               </div>
               <div className="flex justify-between">

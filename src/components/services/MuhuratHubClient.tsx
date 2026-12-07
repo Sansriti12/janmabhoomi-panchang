@@ -73,8 +73,8 @@ export function MuhuratHubClient({ lang }: { lang: Locale }) {
     addToCart({
       serviceSlug: "muhurat-lagna",
       serviceCode: lagnaDuration === "6m_both" ? "mahurat/lagna?opt=6" : "mahurat/lagna?opt=3",
-      titleGu: `લગ્ન મુહૂર્ત (${durLabel})`,
-      titleEn: `Lagna Muhurat (${durLabel})`,
+      titleGu: `લગ્ન મુહૂર્ત — ${durLabel}`,
+      titleEn: `Lagna Muhurat — ${durLabel}`,
       subtitleGu: `સ્થળ: ${lagnaPlace || "ભારત"}`,
       subtitleEn: `Venue: ${lagnaPlace || "India"}`,
       priceInr: currentPrice,

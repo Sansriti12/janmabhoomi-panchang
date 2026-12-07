@@ -76,7 +76,7 @@ export function DailyPanchangPanel({ lang, compact = false }: DailyPanchangPanel
               </span>
             </div>
             <h2 className="mt-1.5 text-xl sm:text-2xl font-black tracking-tight font-gujarati">
-              {isGu ? "દૈનિક પંચાંગ અને શુભ ચોઘડિયા" : "Dynamic Daily Panchang & Live Choghadiya"}
+              {isGu ? "દૈનિક પંચાંગ અને શુભ ચોઘડિયા" : "Daily Panchang & Choghadiya"}
             </h2>
           </div>
 
@@ -136,7 +136,7 @@ export function DailyPanchangPanel({ lang, compact = false }: DailyPanchangPanel
                 href={`/${lang}/daily-panchang`}
                 className="inline-flex items-center gap-1 rounded-lg bg-white text-[#016BB7] hover:bg-blue-50 px-3 py-1.5 text-xs font-extrabold transition-colors"
               >
-                <span>{isGu ? "વિસ્તૃત પંચાંગ" : "Full Almanac"}</span>
+                <span>{isGu ? "સંપૂર્ણ પંચાંગ જુઓ" : "View Full Panchang"}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             )}
