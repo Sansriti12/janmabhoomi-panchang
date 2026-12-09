@@ -11,6 +11,7 @@ import {
   BookOpen,
   ExternalLink,
   ScrollText,
+  UserCircle2,
 } from "lucide-react";
 import {
   FacebookIcon,
@@ -239,6 +240,15 @@ export function Header({ lang }: HeaderProps) {
           </Link>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Customer Sign In / My Orders CTA */}
+            <Link
+              href={`/${lang}/my-orders`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#016BB7]/30 bg-white hover:bg-[#F0F6FA] text-[#016BB7] px-2.5 sm:px-3 py-1.5 text-xs font-bold transition-colors"
+            >
+              <UserCircle2 className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">{isGu ? "લોગિન / મારા ઓર્ડર" : "Sign In / My Orders"}</span>
+            </Link>
+
             {/* Track Order CTA */}
             <Link
               href={`/${lang}/track-order`}
@@ -366,7 +376,7 @@ export function Header({ lang }: HeaderProps) {
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-md text-sm font-semibold text-[#1F2937]/80 hover:bg-[#F0F6FA] hover:text-[#016BB7]"
                   >
-                    {isGu ? "મારા ઓર્ડર અને PDF વૉલ્ટ" : "My Orders & PDF Vault"}
+                    {isGu ? "લોગિન / મારા ઓર્ડર (PDF વૉલ્ટ)" : "Sign In / My Orders (PDF Vault)"}
                   </Link>
                 </li>
                 <li>
