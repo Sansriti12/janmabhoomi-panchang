@@ -100,3 +100,27 @@ CREATE TABLE IF NOT EXISTS panchang_customer_otps (
   otp_code            VARCHAR(12) NOT NULL,
   expires_at          TIMESTAMPTZ NOT NULL
 );
+
+-- Services Master & Categories (Admin-Managed Rates & Bilingual Titles)
+CREATE TABLE IF NOT EXISTS panchang_service_categories (
+  id                  VARCHAR(64) PRIMARY KEY,
+  name_gu             VARCHAR(120) NOT NULL,
+  name_en             VARCHAR(120) NOT NULL,
+  display_order       INTEGER NOT NULL DEFAULT 1,
+  is_active           BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS panchang_services_master (
+  id                  VARCHAR(80) PRIMARY KEY,
+  category_id         VARCHAR(64) NOT NULL REFERENCES panchang_service_categories(id) ON UPDATE CASCADE,
+  name_gu             VARCHAR(255) NOT NULL,
+  name_en             VARCHAR(255) NOT NULL,
+  rate_inr            INTEGER NOT NULL,
+  display_order       INTEGER NOT NULL DEFAULT 1,
+  is_active           BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_panchang_services_cat ON panchang_services_master(category_id, display_order);

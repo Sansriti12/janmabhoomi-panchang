@@ -9,12 +9,14 @@ import {
   UPCOMING_MUHURAT_MONTHS,
 } from "@/lib/data/services";
 import { useCartOrders } from "@/lib/context/CartOrdersContext";
+import { useLiveCatalog } from "@/lib/hooks/useLiveCatalog";
 
 type MuhuratTab = "lagna" | "upnayan" | "kumbh";
 
 export function MuhuratHubClient({ lang }: { lang: Locale }) {
   const isGu = lang === "gu";
   const { addToCart } = useCartOrders();
+  const { getRate } = useLiveCatalog();
 
   const [tab, setTab] = useState<MuhuratTab>("lagna");
 
@@ -46,14 +48,19 @@ export function MuhuratHubClient({ lang }: { lang: Locale }) {
     month: UPCOMING_MUHURAT_MONTHS[0],
   });
 
+  const lagna3Rate = getRate("mahurat/lagna?opt=3", 885);
+  const lagna6Rate = getRate("mahurat/lagna?opt=6", 1416);
+  const upnayanRate = getRate("mahurat/upnayan", 885);
+  const kumbhRate = getRate("mahurat/kumbh", 708);
+
   const currentPrice =
     tab === "lagna"
       ? lagnaDuration === "6m_both"
-        ? 1416
-        : 885
+        ? lagna6Rate
+        : lagna3Rate
       : tab === "upnayan"
-      ? 885
-      : 708;
+      ? upnayanRate
+      : kumbhRate;
 
   const handleLagnaSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,7 +103,7 @@ export function MuhuratHubClient({ lang }: { lang: Locale }) {
       titleEn: "Upnayan (Thread Ceremony) Muhurat (3 Months)",
       subtitleGu: `માસ પસંદગી: ${upnayan.month} • સ્થળ: ${upnayan.place}`,
       subtitleEn: `Preferred Month: ${upnayan.month} • Place: ${upnayan.place}`,
-      priceInr: 885,
+      priceInr: upnayanRate,
       deliveryMode: "digital",
       applicantName: upnayan.kidName.trim(),
       detailsSummary: `Child Rashi: ${upnayan.kidRashi} • ${upnayan.month}`,
@@ -114,7 +121,7 @@ export function MuhuratHubClient({ lang }: { lang: Locale }) {
       titleEn: "Kumbh, Gruharambh & Vastu Muhurat (1 Date)",
       subtitleGu: `દિશા: ${kumbh.direction} • માસ: ${kumbh.month}${kumbh.place ? ` • સ્થળ: ${kumbh.place}` : ""}`,
       subtitleEn: `Facing: ${kumbh.direction} • Month: ${kumbh.month}${kumbh.place ? ` • Place: ${kumbh.place}` : ""}`,
-      priceInr: 708,
+      priceInr: kumbhRate,
       deliveryMode: "digital",
       applicantName: kumbh.ownerName.trim(),
       detailsSummary: `${kumbh.purpose} • Rashi: ${kumbh.ownerRashi} • Facing ${kumbh.direction}${kumbh.place ? ` • ${kumbh.place}` : ""}`,

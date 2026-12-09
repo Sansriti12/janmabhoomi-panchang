@@ -15,10 +15,12 @@ import {
 import { Locale } from "@/lib/i18n/config";
 import { BIRTH_CITY_PRESETS, KUNDLI_TIERS } from "@/lib/data/services";
 import { useCartOrders } from "@/lib/context/CartOrdersContext";
+import { useLiveCatalog } from "@/lib/hooks/useLiveCatalog";
 
 export function KundliConfiguratorClient({ lang }: { lang: Locale }) {
   const isGu = lang === "gu";
   const { addToCart } = useCartOrders();
+  const { getRate } = useLiveCatalog();
 
   // Interactive Configurator state
   const [birthRegion, setBirthRegion] = useState<"india" | "abroad">("india");
@@ -53,8 +55,8 @@ export function KundliConfiguratorClient({ lang }: { lang: Locale }) {
   const [pincode, setPincode] = useState("");
   const [showCitySuggestions, setShowCitySuggestions] = useState(false);
 
-  // Resolve exact Janmabhoomi Panchang legacy tier (sm=1, 2, 12, 13, 14)
-  const activeTier =
+  // Resolve exact Janmabhoomi Panchang tier (sm=1, 2, 12, 13, 14) with live DB rate
+  const baseTier =
     KUNDLI_TIERS.find((t) => {
       if (birthRegion === "india") {
         return t.birthRegion === "india" && t.reportType === reportType;
@@ -64,6 +66,13 @@ export function KundliConfiguratorClient({ lang }: { lang: Locale }) {
       }
       return t.code === (deliveryRegion === "international" ? "sm=14" : "sm=13");
     }) || KUNDLI_TIERS[1];
+
+  const livePriceInr = getRate(baseTier.code, baseTier.priceInr);
+  const activeTier = {
+    ...baseTier,
+    priceInr: livePriceInr,
+    approxUsd: Math.max(1, Math.round(livePriceInr / 84)),
+  };
 
   const cityMatches = birthPlace.trim()
     ? BIRTH_CITY_PRESETS.filter((c) =>

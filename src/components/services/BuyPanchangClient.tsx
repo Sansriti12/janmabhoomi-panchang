@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Locale } from "@/lib/i18n/config";
 import { useCartOrders } from "@/lib/context/CartOrdersContext";
+import { useLiveCatalog } from "@/lib/hooks/useLiveCatalog";
 
 interface PanchangEdition {
   code: string;
@@ -70,6 +71,7 @@ const EDITIONS: PanchangEdition[] = [
 export function BuyPanchangClient({ lang }: { lang: Locale }) {
   const isGu = lang === "gu";
   const { addToCart } = useCartOrders();
+  const { getRate } = useLiveCatalog();
 
   const [selectedCode, setSelectedCode] = useState<string>(EDITIONS[1].code);
   const [quantity, setQuantity] = useState<number>(1);
@@ -79,7 +81,11 @@ export function BuyPanchangClient({ lang }: { lang: Locale }) {
   const [pincode, setPincode] = useState("");
   const [country, setCountry] = useState("India");
 
-  const edition = EDITIONS.find((e) => e.code === selectedCode) || EDITIONS[1];
+  const baseEdition = EDITIONS.find((e) => e.code === selectedCode) || EDITIONS[1];
+  const edition = {
+    ...baseEdition,
+    priceInr: getRate(baseEdition.code, baseEdition.priceInr),
+  };
   const needsPostal = edition.deliveryMode !== "digital";
   const totalInr = edition.priceInr * quantity;
 

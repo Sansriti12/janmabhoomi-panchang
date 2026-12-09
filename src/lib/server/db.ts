@@ -77,6 +77,33 @@ CREATE TABLE IF NOT EXISTS panchang_order_pdfs (
   pdf_data            BYTEA NOT NULL,
   uploaded_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE TABLE IF NOT EXISTS panchang_customer_otps (
+  email VARCHAR(160) PRIMARY KEY,
+  otp_code VARCHAR(12) NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS panchang_service_categories (
+  id VARCHAR(64) PRIMARY KEY,
+  name_gu VARCHAR(120) NOT NULL,
+  name_en VARCHAR(120) NOT NULL,
+  display_order INTEGER NOT NULL DEFAULT 1,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS panchang_services_master (
+  id VARCHAR(80) PRIMARY KEY,
+  category_id VARCHAR(64) NOT NULL REFERENCES panchang_service_categories(id) ON UPDATE CASCADE,
+  name_gu VARCHAR(255) NOT NULL,
+  name_en VARCHAR(255) NOT NULL,
+  rate_inr INTEGER NOT NULL,
+  display_order INTEGER NOT NULL DEFAULT 1,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 `;
 
 export async function ensurePgSchema(): Promise<Pool | null> {

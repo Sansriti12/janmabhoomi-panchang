@@ -28,11 +28,14 @@ import {
   Mail,
   Menu,
   X,
+  SlidersHorizontal,
+  FolderKanban,
 } from "lucide-react";
 import { Locale } from "@/lib/i18n/config";
 import type { StoredOrder, OrderStatus } from "@/lib/server/orderStore";
 import type { StaffSession } from "@/lib/server/adminAuth";
 import { CalendarCmsPanel, RashifalCmsPanel, EmailLogsPanel } from "@/components/admin/AdminCmsPanels";
+import { ServicesMasterPanel, CategoriesPanel } from "@/components/admin/AdminCatalogPanels";
 
 interface AdminStats {
   totalOrders: number;
@@ -46,7 +49,16 @@ interface AdminStats {
   storageMode: "postgresql" | "local_fallback";
 }
 
-type AdminTab = "overview" | "jyotish" | "books" | "billing" | "calendar_cms" | "rashifal_cms" | "emails";
+type AdminTab =
+  | "overview"
+  | "jyotish"
+  | "books"
+  | "services_master"
+  | "categories"
+  | "billing"
+  | "calendar_cms"
+  | "rashifal_cms"
+  | "emails";
 
 function downloadCsv(filename: string, rows: string[][]) {
   const csv = rows
@@ -463,6 +475,8 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
     { key: "overview", label: "Overview", icon: LayoutDashboard },
     { key: "jyotish", label: "Jyotish Orders", icon: ScrollText, badge: jyotishOrders.length },
     { key: "books", label: "VS 2083 Book Orders", icon: BookOpen, badge: bookOrders.length },
+    { key: "services_master", label: "Services Master", icon: SlidersHorizontal },
+    { key: "categories", label: "Categories", icon: FolderKanban },
     { key: "billing", label: "Billing & GST Report", icon: Receipt },
     { key: "calendar_cms", label: "Calendar & Festivals", icon: CalendarDays },
     { key: "rashifal_cms", label: "Rashifal Editor", icon: Star },
@@ -996,7 +1010,13 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
           </div>
         )}
 
-        {/* TAB 5: CALENDAR & FESTIVALS CMS */}
+        {/* TAB 5: SERVICES MASTER */}
+        {activeTab === "services_master" && <ServicesMasterPanel onToast={setToast} />}
+
+        {/* TAB 6: CATEGORIES */}
+        {activeTab === "categories" && <CategoriesPanel onToast={setToast} />}
+
+        {/* TAB 7: CALENDAR & FESTIVALS CMS */}
         {activeTab === "calendar_cms" && <CalendarCmsPanel onToast={setToast} />}
 
         {/* TAB 6: RASHIFAL EDITORIAL CMS */}

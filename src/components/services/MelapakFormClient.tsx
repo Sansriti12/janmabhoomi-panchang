@@ -4,10 +4,13 @@ import React, { useState, useEffect } from "react";
 import { HeartHandshake, ShoppingBag, CheckCircle2, ShieldCheck, Clock, Eye, X } from "lucide-react";
 import { Locale } from "@/lib/i18n/config";
 import { useCartOrders } from "@/lib/context/CartOrdersContext";
+import { useLiveCatalog } from "@/lib/hooks/useLiveCatalog";
 
 export function MelapakFormClient({ lang }: { lang: Locale }) {
   const isGu = lang === "gu";
   const { addToCart } = useCartOrders();
+  const { getRate } = useLiveCatalog();
+  const melapakRate = getRate("melapak/lagna", 885);
   const [sampleOpen, setSampleOpen] = useState(false);
 
   useEffect(() => {
@@ -50,7 +53,7 @@ export function MelapakFormClient({ lang }: { lang: Locale }) {
       titleEn: "Lagna Melapak (Marriage Horoscope Matching)",
       subtitleGu: "અષ્ટકૂટ ગુણ મિલાન + મંગળ/નાડી દોષ વિશ્લેષણ",
       subtitleEn: "Ashtakoot Guna Milan + Manglik & Nadi Dosha Report",
-      priceInr: 885,
+      priceInr: melapakRate,
       deliveryMode: "digital",
       applicantName: `${groom.name.trim()} & ${bride.name.trim()}`,
       detailsSummary: `Groom: ${groom.dob} (${groom.place}) | Bride: ${bride.dob} (${bride.place})`,
@@ -272,7 +275,9 @@ export function MelapakFormClient({ lang }: { lang: Locale }) {
         >
           <ShoppingBag className="h-4 w-4" />
           <span>
-            {isGu ? "મેળાપક કાર્ટમાં ઉમેરો — Rs. 885/-" : "Add Lagna Melapak to Cart — Rs. 885/-"}
+            {isGu
+              ? `મેળાપક કાર્ટમાં ઉમેરો — Rs. ${melapakRate.toLocaleString("en-IN")}/-`
+              : `Add Lagna Melapak to Cart — Rs. ${melapakRate.toLocaleString("en-IN")}/-`}
           </span>
         </button>
       </form>
@@ -295,7 +300,9 @@ export function MelapakFormClient({ lang }: { lang: Locale }) {
             <span className="text-xs font-bold text-slate-700">
               {isGu ? "સેવા શુલ્ક (GST સહિત)" : "Service Fee (Incl. GST)"}
             </span>
-            <span className="text-2xl font-black text-[#B83232]">Rs. 885/-</span>
+            <span className="text-2xl font-black text-[#B83232]">
+              Rs. {melapakRate.toLocaleString("en-IN")}/-
+            </span>
           </div>
 
           <ul className="space-y-2 text-xs text-slate-700">

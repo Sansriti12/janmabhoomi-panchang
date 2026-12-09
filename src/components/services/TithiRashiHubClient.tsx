@@ -5,15 +5,25 @@ import { Compass, ShoppingBag, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Locale } from "@/lib/i18n/config";
 import { HINDU_MONTHS, TITHIS } from "@/lib/data/services";
 import { useCartOrders } from "@/lib/context/CartOrdersContext";
+import { useLiveCatalog } from "@/lib/hooks/useLiveCatalog";
 
 type TithiTab = "samvat_to_date" | "date_to_samvat" | "rashi";
 
 export function TithiRashiHubClient({ lang }: { lang: Locale }) {
   const isGu = lang === "gu";
   const { addToCart } = useCartOrders();
+  const { getRate } = useLiveCatalog();
 
   const [tab, setTab] = useState<TithiTab>("samvat_to_date");
   const [applicantName, setApplicantName] = useState("");
+  const tithiRate = getRate(
+    tab === "samvat_to_date"
+      ? "tithi/samvat_tarikh"
+      : tab === "date_to_samvat"
+      ? "tithi/tarikh_samvat"
+      : "tithi/rashi",
+    177
+  );
 
   // Tab 1: Samvat/Tithi -> Date
   const [vsYear, setVsYear] = useState("2055");
@@ -43,7 +53,7 @@ export function TithiRashiHubClient({ lang }: { lang: Locale }) {
         titleEn: "Vikram Samvat & Tithi to English Date",
         subtitleGu: `વિ. સં. ${vsYear} • ${hMonth} • ${paksh} • તિથિ ${tithiVal}`,
         subtitleEn: `VS ${vsYear} • ${hMonth} • ${paksh} • Tithi ${tithiVal}`,
-        priceInr: 177,
+        priceInr: tithiRate,
         deliveryMode: "digital",
         applicantName: cleanApplicant,
         detailsSummary: `VS ${vsYear}, ${hMonth}, ${paksh} Paksh, Tithi ${tithiVal}`,
@@ -58,7 +68,7 @@ export function TithiRashiHubClient({ lang }: { lang: Locale }) {
         titleEn: "English Date to Vikram Samvat & Tithi",
         subtitleGu: `તારીખ: ${engDate}`,
         subtitleEn: `Date: ${engDate}`,
-        priceInr: 177,
+        priceInr: tithiRate,
         deliveryMode: "digital",
         applicantName: cleanApplicant,
         detailsSummary: `Date lookup: ${engDate}`,
@@ -73,7 +83,7 @@ export function TithiRashiHubClient({ lang }: { lang: Locale }) {
         titleEn: "Official Janma Rashi & Nakshatra Lookup",
         subtitleGu: `${rashiDob} • ${rashiTime} • ${rashiPlace}`,
         subtitleEn: `${rashiDob} • ${rashiTime} • ${rashiPlace}`,
-        priceInr: 177,
+        priceInr: tithiRate,
         deliveryMode: "digital",
         applicantName: cleanApplicant,
         detailsSummary: `DOB: ${rashiDob} • ${rashiTime} • ${rashiPlace}`,
@@ -272,7 +282,9 @@ export function TithiRashiHubClient({ lang }: { lang: Locale }) {
           >
             <ShoppingBag className="h-4 w-4" />
             <span>
-              {isGu ? "કાર્ટમાં ઉમેરો — Rs. 177/-" : "Add to Cart — Rs. 177/-"}
+              {isGu
+                ? `કાર્ટમાં ઉમેરો — Rs. ${tithiRate.toLocaleString("en-IN")}/-`
+                : `Add to Cart — Rs. ${tithiRate.toLocaleString("en-IN")}/-`}
             </span>
           </button>
         </form>
@@ -288,7 +300,9 @@ export function TithiRashiHubClient({ lang }: { lang: Locale }) {
               <span className="text-xs font-bold text-slate-700">
                 {isGu ? "સેવા શુલ્ક (GST સહિત)" : "Service Fee (Incl. GST)"}
               </span>
-              <span className="text-2xl font-black text-emerald-800">Rs. 177/-</span>
+              <span className="text-2xl font-black text-emerald-800">
+                Rs. {tithiRate.toLocaleString("en-IN")}/-
+              </span>
             </div>
 
             <ul className="space-y-2 text-xs text-slate-700">
