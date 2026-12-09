@@ -299,7 +299,7 @@ export function RashifalCmsPanel({
                 : "bg-white text-slate-700 border-slate-200 hover:border-[#016BB7]"
             }`}
           >
-            {s.symbol} {s.name.gu} ({s.slug})
+            {s.symbol} {s.name.gu} ({s.slug.charAt(0).toUpperCase() + s.slug.slice(1)})
           </button>
         ))}
       </div>

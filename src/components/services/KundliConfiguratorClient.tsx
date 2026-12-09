@@ -217,18 +217,21 @@ export function KundliConfiguratorClient({ lang }: { lang: Locale }) {
                   val: "ganit" as const,
                   title: isGu ? "નિરયન ગણિત (ફક્ત)" : "Nirayan Ganit Only",
                   sub: isGu ? "લગ્ન, નવમાંશ, ગ્રહસ્પષ્ટ અને દશા કોષ્ટકો" : "Charts, Planetary Degrees & Dasha Tables",
-                  price: birthRegion === "india" ? "Rs. 649/-" : "Rs. 1,239/-",
+                  price: `Rs. ${(birthRegion === "india"
+                    ? getRate("sm=1", 649)
+                    : getRate("sm=12", 1239)
+                  ).toLocaleString("en-IN")}/-`,
                 },
                 {
                   val: "ganit_bhavfal" as const,
                   title: isGu ? "નિરયન ગણિત + સંપૂર્ણ ભાવફળ" : "Nirayan Ganit + Full Bhavfal",
                   sub: isGu ? "ગણિત ઉપરાંત ૧૨ ભાવોનું વિસ્તૃત જીવન ફળકથન" : "Ganit + 12-House Life Predictions & Remedies",
-                  price:
-                    birthRegion === "india"
-                      ? "Rs. 885/-"
-                      : deliveryRegion === "international"
-                      ? "Rs. 2,183/-"
-                      : "Rs. 1,829/-",
+                  price: `Rs. ${(birthRegion === "india"
+                    ? getRate("sm=2", 885)
+                    : deliveryRegion === "international"
+                    ? getRate("sm=14", 2183)
+                    : getRate("sm=13", 1829)
+                  ).toLocaleString("en-IN")}/-`,
                 },
               ].map((opt) => {
                 const active = reportType === opt.val;

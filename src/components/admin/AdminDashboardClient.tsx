@@ -642,7 +642,7 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("jyotish")}
-                  className="text-xs font-bold text-[#016BB7] hover:underline cursor-pointer"
+                  className="text-xs font-bold text-[#016BB7] hover:underline cursor-pointer whitespace-nowrap"
                 >
                   View All Orders →
                 </button>
@@ -651,10 +651,10 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
                 <table className="w-full text-left text-xs">
                   <thead className="bg-[#F5F7FA] text-slate-600 border-b border-slate-200">
                     <tr>
-                      <th className="px-4 py-2.5 font-bold">Order ID</th>
+                      <th className="px-4 py-2.5 font-bold whitespace-nowrap">Order ID</th>
                       <th className="px-4 py-2.5 font-bold">Customer</th>
                       <th className="px-4 py-2.5 font-bold">Service</th>
-                      <th className="px-4 py-2.5 font-bold">Amount</th>
+                      <th className="px-4 py-2.5 font-bold whitespace-nowrap">Amount</th>
                       <th className="px-4 py-2.5 font-bold">Status</th>
                       <th className="px-4 py-2.5 font-bold text-right">Action</th>
                     </tr>
@@ -662,12 +662,23 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
                   <tbody className="divide-y divide-slate-100">
                     {orders.slice(0, 8).map((o) => (
                       <tr key={o.orderId} className="hover:bg-slate-50">
-                        <td className="px-4 py-2.5 font-mono font-bold text-[#016BB7]">{o.orderId}</td>
-                        <td className="px-4 py-2.5 font-semibold text-slate-800">{o.customerName}</td>
+                        <td className="px-4 py-2.5 font-mono font-bold text-[#016BB7] whitespace-nowrap">
+                          {o.orderId}
+                        </td>
+                        <td className="px-4 py-2.5 font-semibold text-slate-800 whitespace-nowrap">
+                          {o.customerName}
+                        </td>
                         <td className="px-4 py-2.5 text-slate-600 max-w-xs truncate">
                           {o.items[0]?.titleEn}
+                          {o.items.length > 1 && (
+                            <span className="ml-1.5 rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-[#016BB7]">
+                              +{o.items.length - 1} more
+                            </span>
+                          )}
                         </td>
-                        <td className="px-4 py-2.5 font-bold">Rs. {o.totalInr}/-</td>
+                        <td className="px-4 py-2.5 font-bold whitespace-nowrap">
+                          Rs. {o.totalInr.toLocaleString("en-IN")}/-
+                        </td>
                         <td className="px-4 py-2.5">
                           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-700">
                             {o.status}
@@ -749,6 +760,11 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
                   ) : (
                     filteredQueue.map((order) => {
                       const active = selectedOrder?.orderId === order.orderId;
+                      const primaryItem =
+                        activeTab === "books"
+                          ? order.items.find((i) => i.serviceCode.startsWith("panchang/vs2083-")) ||
+                            order.items[0]
+                          : order.items[0];
                       return (
                         <button
                           key={order.orderId}
@@ -762,13 +778,18 @@ export function AdminDashboardClient({ lang }: { lang: Locale }) {
                             <span className="font-mono text-xs font-black text-[#016BB7]">
                               {order.orderId}
                             </span>
-                            <span className="text-xs font-extrabold">Rs. {order.totalInr}/-</span>
+                            <span className="text-xs font-extrabold whitespace-nowrap">
+                              Rs. {order.totalInr.toLocaleString("en-IN")}/-
+                            </span>
                           </div>
                           <p className="text-xs font-bold text-slate-800 mt-0.5 truncate">
                             {order.customerName}
                           </p>
-                          <div className="flex items-center justify-between mt-1 text-[10px]">
-                            <span className="text-slate-500 truncate">{order.items[0]?.titleEn}</span>
+                          <div className="flex items-center justify-between gap-2 mt-1 text-[10px]">
+                            <span className="text-slate-500 truncate">
+                              {primaryItem?.titleEn}
+                              {order.items.length > 1 ? ` (+${order.items.length - 1} more)` : ""}
+                            </span>
                             <span className="rounded bg-slate-200 px-1.5 py-0.5 font-bold uppercase text-slate-700 shrink-0">
                               {order.status}
                             </span>

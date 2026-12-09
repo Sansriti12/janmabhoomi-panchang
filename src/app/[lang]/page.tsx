@@ -87,7 +87,7 @@ export default async function HomePage({
       desc: isGu
         ? "લગ્ન મુહૂર્ત (૩/૬ માસ), ઉપનયન (જનોઈ) મુહૂર્ત, કુંભ મુહૂર્ત, ગૃહારંભ અને વાસ્તુ માટે સચોટ શુભ તારીખો."
         : "Personalized auspicious dates for Marriage (3/6 months), Upnayan (Thread Ceremony), Kumbh & Gruharambh.",
-      price: isGu ? "Rs. 708/- થી 885/-" : "Rs. 708/- to 885/-",
+      price: isGu ? "Rs. 708/- થી 1,416/-" : "Rs. 708/- to 1,416/-",
       cta: isGu ? "મુહૂર્ત પસંદ કરો" : "Explore Muhurats",
       accent: "border-t-amber-600",
     },
@@ -174,8 +174,8 @@ export default async function HomePage({
           </div>
           <p className="text-xs text-slate-600 max-w-md">
             {isGu
-              ? "તમામ ૧૨ જન્મભૂમિ પંચાંગ સેવાઓ હવે સરળ ઓનલાઇન ફોર્મ, સ્પષ્ટ GST કિંમત અને PDF + પોસ્ટલ ડિલિવરી સાથે."
-              : "Order all 12 official Janmabhoomi Panchang services online with clear GST pricing and PDF or postal delivery."}
+              ? "તમામ જન્મભૂમિ પંચાંગ સેવાઓ હવે સરળ ઓનલાઇન ફોર્મ, સ્પષ્ટ GST કિંમત અને PDF + પોસ્ટલ ડિલિવરી સાથે."
+              : "Order all official Janmabhoomi Panchang services online with clear GST pricing and PDF or postal delivery."}
           </p>
         </div>
 
