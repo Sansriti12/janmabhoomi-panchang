@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   ScrollText,
   CheckCircle2,
@@ -26,6 +26,15 @@ export function KundliConfiguratorClient({ lang }: { lang: Locale }) {
   const [deliveryRegion, setDeliveryRegion] = useState<"india" | "international">("india");
   const [deliveryFormat, setDeliveryFormat] = useState<"digital" | "print">("print");
   const [sampleOpen, setSampleOpen] = useState(false);
+
+  useEffect(() => {
+    if (!sampleOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSampleOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sampleOpen]);
 
   // Form fields
   const [kname, setKname] = useState("");
@@ -653,7 +662,15 @@ export function KundliConfiguratorClient({ lang }: { lang: Locale }) {
 
       {/* ENHANCED MULTI-PAGE WATERMARKED SAMPLE REPORT PREVIEW MODAL */}
       {sampleOpen && (
-        <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isGu ? "જન્મભૂમિ નિરયન કુંડળી સેમ્પલ પ્રિવ્યુ" : "Janmabhoomi Nirayan Kundli Sample Preview"}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSampleOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"
+        >
           <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl">
             <div className="sticky top-0 z-10 bg-[#016BB7] text-white px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-sm font-extrabold">

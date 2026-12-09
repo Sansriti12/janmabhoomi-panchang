@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
     // 301 Permanent Redirects from legacy panchang.janmabhoominewspapers.com routes
     // Preserves Google SEO rankings & existing user bookmarks
     return [
+      { source: "/about.php", destination: "/gu/about", permanent: true },
+      { source: "/kundli.php", destination: "/gu/kundli", permanent: true },
       { source: "/kundli", destination: "/gu/kundli", permanent: true },
       { source: "/melapak", destination: "/gu/melapak", permanent: true },
       { source: "/melapak/lagna", destination: "/gu/melapak", permanent: true },

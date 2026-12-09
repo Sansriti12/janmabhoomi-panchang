@@ -480,8 +480,8 @@ export function EmailLogsPanel() {
                   <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">
                     {l.sentAt.replace("T", " ").slice(0, 19)}
                   </td>
-                  <td className="px-4 py-2.5">
-                    <span className="rounded bg-blue-50 text-[#016BB7] px-2 py-0.5 text-[10px] font-bold">
+                  <td className="px-4 py-2.5 whitespace-nowrap">
+                    <span className="inline-block whitespace-nowrap rounded bg-blue-50 text-[#016BB7] px-2 py-0.5 text-[10px] font-bold">
                       {l.eventType === "ORDER_CONFIRMED"
                         ? "Order Confirmed"
                         : l.eventType === "REPORT_READY"
@@ -493,9 +493,9 @@ export function EmailLogsPanel() {
                   </td>
                   <td className="px-4 py-2.5 font-semibold text-slate-800">{l.recipientEmail}</td>
                   <td className="px-4 py-2.5 text-slate-700">{l.subject}</td>
-                  <td className="px-4 py-2.5">
+                  <td className="px-4 py-2.5 whitespace-nowrap">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         l.providerStatus === "sent_resend"
                           ? "bg-emerald-100 text-emerald-800"
                           : l.providerStatus === "sandbox_logged"

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   Sun,
@@ -42,8 +42,12 @@ function shiftDateIso(dateStr: string, deltaDays: number): string {
 export function DailyPanchangPanel({ lang, compact = false }: DailyPanchangPanelProps) {
   const isGu = lang === "gu";
   const [selectedCity, setSelectedCity] = useState<PanchangCityKey>("mumbai");
-  const [selectedDate, setSelectedDate] = useState<string>(() => getTodayIso());
+  const [selectedDate, setSelectedDate] = useState<string>("2026-12-09");
   const [choghadiyaTab, setChoghadiyaTab] = useState<"day" | "night">("day");
+
+  useEffect(() => {
+    setSelectedDate(getTodayIso());
+  }, []);
 
   const data = useMemo(
     () => computeDynamicPanchang(selectedDate, selectedCity),

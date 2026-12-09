@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { HeartHandshake, ShoppingBag, CheckCircle2, ShieldCheck, Clock, Eye, X } from "lucide-react";
 import { Locale } from "@/lib/i18n/config";
 import { useCartOrders } from "@/lib/context/CartOrdersContext";
@@ -9,6 +9,15 @@ export function MelapakFormClient({ lang }: { lang: Locale }) {
   const isGu = lang === "gu";
   const { addToCart } = useCartOrders();
   const [sampleOpen, setSampleOpen] = useState(false);
+
+  useEffect(() => {
+    if (!sampleOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSampleOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sampleOpen]);
 
   const [groom, setGroom] = useState({
     name: "",
@@ -325,7 +334,15 @@ export function MelapakFormClient({ lang }: { lang: Locale }) {
       </aside>
 
       {sampleOpen && (
-        <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isGu ? "લગ્ન મેળાપક સેમ્પલ પ્રિવ્યુ" : "Lagna Melapak Sample Preview"}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSampleOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"
+        >
           <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl overflow-hidden">
             <div className="bg-[#B83232] text-white px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-sm font-extrabold">
@@ -334,6 +351,7 @@ export function MelapakFormClient({ lang }: { lang: Locale }) {
               <button
                 type="button"
                 onClick={() => setSampleOpen(false)}
+                aria-label="Close sample preview"
                 className="p-1 hover:bg-white/20 rounded cursor-pointer"
               >
                 <X className="h-4 w-4" />

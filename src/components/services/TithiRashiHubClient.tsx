@@ -13,6 +13,7 @@ export function TithiRashiHubClient({ lang }: { lang: Locale }) {
   const { addToCart } = useCartOrders();
 
   const [tab, setTab] = useState<TithiTab>("samvat_to_date");
+  const [applicantName, setApplicantName] = useState("");
 
   // Tab 1: Samvat/Tithi -> Date
   const [vsYear, setVsYear] = useState("2055");
@@ -31,6 +32,9 @@ export function TithiRashiHubClient({ lang }: { lang: Locale }) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
+    const cleanApplicant = applicantName.trim();
+    if (!cleanApplicant) return;
+
     if (tab === "samvat_to_date") {
       addToCart({
         serviceSlug: "tithi-samvat-tarikh",
@@ -41,9 +45,9 @@ export function TithiRashiHubClient({ lang }: { lang: Locale }) {
         subtitleEn: `VS ${vsYear} • ${hMonth} • ${paksh} • Tithi ${tithiVal}`,
         priceInr: 177,
         deliveryMode: "digital",
-        applicantName: `VS ${vsYear} ${hMonth}`,
+        applicantName: cleanApplicant,
         detailsSummary: `VS ${vsYear}, ${hMonth}, ${paksh} Paksh, Tithi ${tithiVal}`,
-        formData: { vsYear, hMonth, paksh, tithiVal },
+        formData: { applicantName: cleanApplicant, vsYear, hMonth, paksh, tithiVal },
       });
     } else if (tab === "date_to_samvat") {
       if (!engDate) return;
@@ -56,9 +60,9 @@ export function TithiRashiHubClient({ lang }: { lang: Locale }) {
         subtitleEn: `Date: ${engDate}`,
         priceInr: 177,
         deliveryMode: "digital",
-        applicantName: engDate,
+        applicantName: cleanApplicant,
         detailsSummary: `Date lookup: ${engDate}`,
-        formData: { engDate },
+        formData: { applicantName: cleanApplicant, engDate },
       });
     } else {
       if (!rashiDob || !rashiPlace.trim()) return;
@@ -71,9 +75,9 @@ export function TithiRashiHubClient({ lang }: { lang: Locale }) {
         subtitleEn: `${rashiDob} • ${rashiTime} • ${rashiPlace}`,
         priceInr: 177,
         deliveryMode: "digital",
-        applicantName: rashiPlace.trim(),
+        applicantName: cleanApplicant,
         detailsSummary: `DOB: ${rashiDob} • ${rashiTime} • ${rashiPlace}`,
-        formData: { rashiDob, rashiTime, rashiPlace },
+        formData: { applicantName: cleanApplicant, rashiDob, rashiTime, rashiPlace },
       });
     }
   };
@@ -124,6 +128,20 @@ export function TithiRashiHubClient({ lang }: { lang: Locale }) {
           onSubmit={handleSubmit}
           className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5"
         >
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {isGu ? "અરજદાર / વ્યક્તિનું નામ *" : "Applicant / Person's Name *"}
+            </label>
+            <input
+              type="text"
+              required
+              value={applicantName}
+              onChange={(e) => setApplicantName(e.target.value)}
+              placeholder={isGu ? "પૂરું નામ દાખલ કરો" : "Enter full name"}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+            />
+          </div>
+
           {tab === "samvat_to_date" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -277,7 +295,7 @@ export function TithiRashiHubClient({ lang }: { lang: Locale }) {
               {[
                 isGu ? "ઐતિહાસિક વર્ષો (૧૯૦૦–૨૧૫૦) માટે સચોટ પંચાંગ ચકાસણી" : "Accurate lookup across historical years (1900–2150)",
                 isGu ? "જન્મ રાશી સાથે નક્ષત્ર, ચરણ અને શુભ નામાક્ષર" : "Includes Nakshatra, Pada & auspicious naming letters",
-                isGu ? "ઈમેઈલ / WhatsApp પર ઝડપી ડિજિટલ PDF" : "Fast Digital PDF via Email / WhatsApp",
+                isGu ? "ઈમેઈલ અને PDF વૉલ્ટ પર ઝડપી ડિજિટલ PDF" : "Fast Digital PDF via Email & PDF Vault",
               ].map((line, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />

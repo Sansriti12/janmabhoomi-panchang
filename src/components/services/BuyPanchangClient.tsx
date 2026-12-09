@@ -306,7 +306,9 @@ export function BuyPanchangClient({ lang }: { lang: Locale }) {
 
           <div className="rounded-xl bg-[#F0F6FA] p-3.5 flex items-baseline justify-between">
             <span className="text-xs font-bold text-slate-700">
-              {isGu ? `કુલ રકમ (${quantity} નકલ)` : `Total (${quantity} copy)`}
+              {isGu
+                ? `કુલ રકમ (${quantity} નકલ)`
+                : `Total (${quantity} ${quantity === 1 ? "copy" : "copies"})`}
             </span>
             <span className="text-2xl font-black text-[#016BB7]">
               Rs. {totalInr.toLocaleString("en-IN")}/-

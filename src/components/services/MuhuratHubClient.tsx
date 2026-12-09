@@ -42,6 +42,7 @@ export function MuhuratHubClient({ lang }: { lang: Locale }) {
     ownerRashi: "Mesh",
     direction: "East",
     purpose: "Kumbh / Gruharambh",
+    place: "",
     month: UPCOMING_MUHURAT_MONTHS[0],
   });
 
@@ -111,12 +112,12 @@ export function MuhuratHubClient({ lang }: { lang: Locale }) {
       serviceCode: "mahurat/kumbh",
       titleGu: "કુંભ મુહૂર્ત, ગૃહારંભ તથા અન્ય મુહૂર્તો (૧ તા.)",
       titleEn: "Kumbh, Gruharambh & Vastu Muhurat (1 Date)",
-      subtitleGu: `દિશા: ${kumbh.direction} • માસ: ${kumbh.month}`,
-      subtitleEn: `Facing: ${kumbh.direction} • Month: ${kumbh.month}`,
+      subtitleGu: `દિશા: ${kumbh.direction} • માસ: ${kumbh.month}${kumbh.place ? ` • સ્થળ: ${kumbh.place}` : ""}`,
+      subtitleEn: `Facing: ${kumbh.direction} • Month: ${kumbh.month}${kumbh.place ? ` • Place: ${kumbh.place}` : ""}`,
       priceInr: 708,
       deliveryMode: "digital",
       applicantName: kumbh.ownerName.trim(),
-      detailsSummary: `${kumbh.purpose} • Rashi: ${kumbh.ownerRashi} • Facing ${kumbh.direction}`,
+      detailsSummary: `${kumbh.purpose} • Rashi: ${kumbh.ownerRashi} • Facing ${kumbh.direction}${kumbh.place ? ` • ${kumbh.place}` : ""}`,
       formData: kumbh,
     });
   };
@@ -521,6 +522,20 @@ export function MuhuratHubClient({ lang }: { lang: Locale }) {
                       </option>
                     ))}
                   </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    {isGu ? "સ્થળ / શહેર *" : "City / Location *"}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={kumbh.place}
+                    onChange={(e) => setKumbh({ ...kumbh, place: e.target.value })}
+                    placeholder={isGu ? "દા.ત. રાજકોટ, મુંબઈ, અમદાવાદ" : "e.g. Rajkot, Mumbai, Ahmedabad"}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
                 </div>
               </div>
 
